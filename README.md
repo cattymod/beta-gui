@@ -1,4 +1,6 @@
 # CattyMod GUI
+![GitHub License](https://img.shields.io/github/license/cattymod/scratch-gui?logo=coursera)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/cattymod/scratch-gui)
 
 [scratch-gui](https://github.com/scratchfoundation/scratch-gui) modified for use in [TurboWarp](https://turbowarp.org/) then modified for [CattyMod](https://cattymod.app), aka the best Scratch Mod!
 
