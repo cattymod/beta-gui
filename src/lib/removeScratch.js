@@ -22,8 +22,14 @@ export function removeScratch() {
       }
     });
 
+    // Remove the Scratch studio link
     document.querySelectorAll(
       'a[target="_blank"][rel="noopener noreferrer"][href="https://scratch.mit.edu/studios/51500179/"]'
+    ).forEach((el) => el.remove());
+
+    // Remove Idea Generator
+    document.querySelectorAll(
+      'a[href="https://studio.cattymod.app/#1334179304"]'
     ).forEach((el) => el.remove());
   };
 
