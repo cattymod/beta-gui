@@ -146,6 +146,17 @@ const Footer = () => (
                             id="tw.footer.credits"
                         />
                     </a>
+                                        <a
+                        href="readme.html"
+                        target={isEmbedded ? '_blank' : undefined}
+                        rel={isEmbedded ? 'noopener noreferrer' : undefined}
+                    >
+                        <FormattedMessage
+                            defaultMessage="Open README"
+                            description="README link in footer"
+                            id="tw.footer.readme"
+                        />
+                    </a>
                 </div>
 
                 <div className={styles.footerSection}>
