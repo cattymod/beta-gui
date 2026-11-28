@@ -423,6 +423,31 @@
         height: 17px;
       }
 
+      .primary-button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .primary-button:disabled:hover {
+        background: var(--accent);
+        filter: none;
+      }
+
+      .spinner {
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
       /* About / Labs */
       .about-card {
         padding: 22px;
@@ -1503,6 +1528,7 @@
         }
       }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   </head>
   <body>
     <div class="app">
@@ -2096,23 +2122,26 @@
                 <div class="setting-row">
                   <div class="setting-info">
                     <div class="setting-title">Export data</div>
-                    <div class="setting-description">Download your browser data as a JSON backup file.</div>
+                    <div class="setting-description"> Download your browser data as a ZIP-based CattyMod backup. This may take a while to generate.</div>
                   </div>
-                  <button type="button" class="primary-button" id="export-data-button"><i data-lucide="download"></i> Export data</button>
+                  <button type="button" class="primary-button" id="export-data-button" style="margin-top:0;">
+                    <i data-lucide="download"></i> Export data </button>
                 </div>
                 <div class="setting-row">
                   <div class="setting-info">
                     <div class="setting-title">Load data</div>
-                    <div class="setting-description">Restore data from a previously exported JSON file. Existing data will be replaced.</div>
+                    <div class="setting-description">Restore data from a previously exported backup file. Existing data will be replaced.</div>
                   </div>
                   <div>
-                    <input type="file" id="import-data-file" accept=".json,.cmdata,application/json" hidden>
-                    <button type="button" class="primary-button" id="load-data-button"><i data-lucide="upload"></i> Load data</button>
+                    <input type="file" id="import-data-file" accept=".cmdata" hidden>
+                    <button type="button" class="primary-button" id="load-data-button" style="margin-top:0;">
+                      <i data-lucide="upload"></i> Load data </button>
                   </div>
                 </div>
               </div>
             </div>
-             <div class="section-title">Trampoline</div>
+            <div class="section">
+              <div class="section-title">Trampoline</div>
               <div class="card">
                 <div class="setting-row">
                   <div class="setting-info">
@@ -2253,12 +2282,15 @@
     </div>
     <div class="danger-modal-overlay" id="import-modal-overlay" hidden>
       <section class="danger-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
-        <div class="danger-modal-icon"><i data-lucide="database"></i></div>
+        <div class="danger-modal-icon">
+          <i data-lucide="database"></i>
+        </div>
         <h2 class="danger-modal-title" id="import-modal-title">Load this data backup?</h2>
         <p class="danger-modal-description" id="import-modal-description">Loading this backup will replace the current local and browser data available to this page. This cannot be undone.</p>
         <div class="danger-modal-actions">
           <button type="button" class="danger-modal-cancel" id="import-modal-cancel">Cancel</button>
-          <button type="button" class="danger-modal-confirm" id="import-modal-confirm"><i data-lucide="upload"></i> Replace data</button>
+          <button type="button" class="danger-modal-confirm" id="import-modal-confirm">
+            <i data-lucide="upload"></i> Replace data </button>
         </div>
       </section>
     </div>
@@ -3360,116 +3392,480 @@
       function getCookieData() {
         return document.cookie.split(";").filter(Boolean).map(cookie => cookie.trim());
       }
-
+      /* Encode values that JSON cannot normally preserve. */
+      async function encodeBackupValue(value, zip, path) {
+        if (value === undefined) return {
+          __cmType: "Undefined"
+        };
+        if (typeof value === "bigint") {
+          return {
+            __cmType: "BigInt",
+            value: value.toString()
+          };
+        }
+        if (typeof value === "number" && !Number.isFinite(value)) {
+          return {
+            __cmType: "Number",
+            value: String(value)
+          };
+        }
+        if (value === null || typeof value !== "object") {
+          return value;
+        }
+        if (value instanceof Date) {
+          return {
+            __cmType: "Date",
+            value: value.toISOString()
+          };
+        }
+        if (value instanceof Blob) {
+          const filePath = `${path}.blob`;
+          zip.file(filePath, value);
+          return {
+            __cmType: "Blob",
+            path: filePath,
+            mime: value.type
+          };
+        }
+        if (value instanceof ArrayBuffer) {
+          const filePath = `${path}.bin`;
+          zip.file(filePath, value);
+          return {
+            __cmType: "ArrayBuffer",
+            path: filePath
+          };
+        }
+        if (ArrayBuffer.isView(value)) {
+          const filePath = `${path}.bin`;
+          const bytes = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+          zip.file(filePath, bytes);
+          return {
+            __cmType: value instanceof DataView ? "DataView" : "TypedArray",
+            path: filePath,
+            constructor: value.constructor.name,
+            length: value.length
+          };
+        }
+        if (value instanceof Map) {
+          const entries = [];
+          for (let i = 0; i < value.size; i++) {
+            // Map entries are encoded below using their actual iterator.
+          }
+          let index = 0;
+          for (const [key, item] of value.entries()) {
+            entries.push([
+              await encodeBackupValue(key, zip, `${path}_map_${index}_key`),
+              await encodeBackupValue(item, zip, `${path}_map_${index}_value`)
+            ]);
+            index++;
+          }
+          return {
+            __cmType: "Map",
+            entries
+          };
+        }
+        if (value instanceof Set) {
+          const entries = [];
+          let index = 0;
+          for (const item of value.values()) {
+            entries.push(await encodeBackupValue(item, zip, `${path}_set_${index++}`));
+          }
+          return {
+            __cmType: "Set",
+            entries
+          };
+        }
+        if (value instanceof RegExp) {
+          return {
+            __cmType: "RegExp",
+            source: value.source,
+            flags: value.flags
+          };
+        }
+        if (Array.isArray(value)) {
+          const result = [];
+          for (let i = 0; i < value.length; i++) {
+            result.push(await encodeBackupValue(value[i], zip, `${path}_${i}`));
+          }
+          return result;
+        }
+        const result = {};
+        for (const [key, item] of Object.entries(value)) {
+          result[key] = await encodeBackupValue(item, zip, `${path}_${encodeURIComponent(key)}`);
+        }
+        return result;
+      }
+      /* Restore encoded values from the ZIP archive. */
+      async function decodeBackupValue(value, zip) {
+        if (value === null || typeof value !== "object") {
+          return value;
+        }
+        if (Array.isArray(value)) {
+          const result = [];
+          for (const item of value) {
+            result.push(await decodeBackupValue(item, zip));
+          }
+          return result;
+        }
+        if (value.__cmType) {
+          switch (value.__cmType) {
+            case "Undefined":
+              return undefined;
+            case "BigInt":
+              return BigInt(value.value);
+            case "Number":
+              if (value.value === "NaN") return NaN;
+              if (value.value === "Infinity") return Infinity;
+              if (value.value === "-Infinity") return -Infinity;
+              return Number(value.value);
+            case "Date":
+              return new Date(value.value);
+            case "Blob": {
+              const file = zip.file(value.path);
+              if (!file) throw new Error(`Missing backup file: ${value.path}`);
+              const blob = await file.async("blob");
+              return new Blob([blob], {
+                type: value.mime || ""
+              });
+            }
+            case "ArrayBuffer": {
+              const file = zip.file(value.path);
+              if (!file) throw new Error(`Missing backup file: ${value.path}`);
+              return await file.async("arraybuffer");
+            }
+            case "TypedArray":
+            case "DataView": {
+              const file = zip.file(value.path);
+              if (!file) throw new Error(`Missing backup file: ${value.path}`);
+              const buffer = await file.async("arraybuffer");
+              if (value.__cmType === "DataView") {
+                return new DataView(buffer);
+              }
+              const constructors = {
+                Int8Array,
+                Uint8Array,
+                Uint8ClampedArray,
+                Int16Array,
+                Uint16Array,
+                Int32Array,
+                Uint32Array,
+                Float32Array,
+                Float64Array,
+                BigInt64Array,
+                BigUint64Array
+              };
+              const Constructor = constructors[value.constructor];
+              if (!Constructor) {
+                throw new Error(`Unsupported typed array: ${value.constructor}`);
+              }
+              return new Constructor(buffer);
+            }
+            case "Map": {
+              const result = new Map();
+              for (const [key, item] of value.entries) {
+                result.set(await decodeBackupValue(key, zip), await decodeBackupValue(item, zip));
+              }
+              return result;
+            }
+            case "Set": {
+              const result = new Set();
+              for (const item of value.entries) {
+                result.add(await decodeBackupValue(item, zip));
+              }
+              return result;
+            }
+            case "RegExp":
+              return new RegExp(value.source, value.flags);
+          }
+        }
+        const result = {};
+        for (const [key, item] of Object.entries(value)) {
+          result[key] = await decodeBackupValue(item, zip);
+        }
+        return result;
+      }
+      /* Read one IndexedDB database. */
       function requestIndexedDB(databaseName) {
         return new Promise((resolve, reject) => {
           const request = indexedDB.open(databaseName);
-          request.onerror = () => reject(request.error);
+          request.onerror = () => reject(request.error || new Error(`Could not open ${databaseName}`));
           request.onsuccess = () => {
             const db = request.result;
-            const snapshot = { name: databaseName, version: db.version, stores: [] };
+            const snapshot = {
+              name: databaseName,
+              version: db.version,
+              stores: []
+            };
             const storeNames = Array.from(db.objectStoreNames);
-            if (!storeNames.length) { db.close(); resolve(snapshot); return; }
+            if (!storeNames.length) {
+              db.close();
+              resolve(snapshot);
+              return;
+            }
             const tx = db.transaction(storeNames, "readonly");
             for (const storeName of storeNames) {
               const store = tx.objectStore(storeName);
-              const entry = { name: storeName, keyPath: store.keyPath, autoIncrement: store.autoIncrement, indexes: [], records: [] };
+              const entry = {
+                name: storeName,
+                keyPath: store.keyPath,
+                autoIncrement: store.autoIncrement,
+                indexes: [],
+                records: []
+              };
               for (const indexName of Array.from(store.indexNames)) {
                 const index = store.index(indexName);
-                entry.indexes.push({ name: index.name, keyPath: index.keyPath, unique: index.unique, multiEntry: index.multiEntry });
+                entry.indexes.push({
+                  name: index.name,
+                  keyPath: index.keyPath,
+                  unique: index.unique,
+                  multiEntry: index.multiEntry
+                });
               }
               const cursorRequest = store.openCursor();
               cursorRequest.onsuccess = () => {
                 const cursor = cursorRequest.result;
                 if (cursor) {
-                  entry.records.push({ key: cursor.key, value: cursor.value });
+                  entry.records.push({
+                    key: cursor.key,
+                    value: cursor.value
+                  });
                   cursor.continue();
-                } else snapshot.stores.push(entry);
+                } else {
+                  snapshot.stores.push(entry);
+                }
+              };
+              cursorRequest.onerror = () => {
+                try {
+                  tx.abort();
+                } catch {}
               };
             }
-            tx.oncomplete = () => { db.close(); resolve(snapshot); };
-            tx.onerror = () => { db.close(); reject(tx.error); };
+            tx.oncomplete = () => {
+              db.close();
+              resolve(snapshot);
+            };
+            tx.onerror = () => {
+              db.close();
+              reject(tx.error || new Error(`Could not read ${databaseName}`));
+            };
+            tx.onabort = () => {
+              db.close();
+              reject(tx.error || new Error(`Reading ${databaseName} was cancelled`));
+            };
           };
         });
       }
-
+      /* Export browser data into a ZIP-based .cmdata file. */
       async function exportCattyModData() {
-        const local = {}, session = {};
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i); local[key] = localStorage.getItem(key);
+        if (typeof JSZip === "undefined") {
+          throw new Error("JSZip could not be loaded. Please refresh the page.");
         }
-        for (let i = 0; i < sessionStorage.length; i++) {
-          const key = sessionStorage.key(i); session[key] = sessionStorage.getItem(key);
-        }
-        const databases = indexedDB.databases ? await indexedDB.databases() : [];
-        const indexed = [];
-        for (const database of databases) if (database.name) indexed.push(await requestIndexedDB(database.name));
-        const cacheNames = window.caches ? await caches.keys() : [];
-        const cacheData = [];
-        for (const name of cacheNames) {
-          const cache = await caches.open(name);
-          const entries = [];
-          for (const request of await cache.keys()) {
-            const response = await cache.match(request);
-            entries.push({ url: request.url, headers: Array.from(response.headers.entries()), body: await response.clone().arrayBuffer().then(buffer => Array.from(new Uint8Array(buffer))) });
+        const zip = new JSZip();
+        const exportedAt = new Date().toISOString();
+        const manifest = {
+          format: "CattyMod Data",
+          version: 2,
+          archiveType: "zip",
+          exportedAt,
+          files: {
+            localStorage: "localstorage.json",
+            sessionStorage: "sessionstorage.json",
+            cookies: "cookies.json",
+            databases: [],
+            caches: []
           }
-          cacheData.push({ name, entries });
+        };
+        /* localStorage */
+        const local = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          local[key] = localStorage.getItem(key);
         }
-        const backup = { format: "CattyMod Data", version: 1, exportedAt: new Date().toISOString(), localStorage: local, sessionStorage: session, cookies: getCookieData(), indexedDB: indexed, caches: cacheData };
-        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        zip.file("localstorage.json", JSON.stringify(local, null, 2));
+        /* sessionStorage */
+        const session = {};
+        for (let i = 0; i < sessionStorage.length; i++) {
+          const key = sessionStorage.key(i);
+          session[key] = sessionStorage.getItem(key);
+        }
+        zip.file("sessionstorage.json", JSON.stringify(session, null, 2));
+        /* Cookies */
+        zip.file("cookies.json", JSON.stringify(getCookieData(), null, 2));
+        /* IndexedDB */
+        const databases = indexedDB.databases ? await indexedDB.databases() : [];
+        for (let dbIndex = 0; dbIndex < databases.length; dbIndex++) {
+          const databaseInfo = databases[dbIndex];
+          if (!databaseInfo.name) continue;
+          const snapshot = await requestIndexedDB(databaseInfo.name);
+          const dbFolder = `db/${dbIndex}`;
+          const metadata = {
+            name: snapshot.name,
+            version: snapshot.version,
+            stores: []
+          };
+          for (let storeIndex = 0; storeIndex < snapshot.stores.length; storeIndex++) {
+            const store = snapshot.stores[storeIndex];
+            const storePath = `${dbFolder}/stores/${storeIndex}`;
+            const records = [];
+            for (let recordIndex = 0; recordIndex < store.records.length; recordIndex++) {
+              const record = store.records[recordIndex];
+              records.push({
+                key: await encodeBackupValue(record.key, zip, `${storePath}/record_${recordIndex}_key`),
+                value: await encodeBackupValue(record.value, zip, `${storePath}/record_${recordIndex}_value`)
+              });
+            }
+            zip.file(`${storePath}/records.json`, JSON.stringify(records));
+            metadata.stores.push({
+              name: store.name,
+              keyPath: store.keyPath,
+              autoIncrement: store.autoIncrement,
+              indexes: store.indexes,
+              recordsFile: `${storePath}/records.json`
+            });
+          }
+          zip.file(`${dbFolder}/metadata.json`, JSON.stringify(metadata, null, 2));
+          manifest.files.databases.push({
+            metadata: `${dbFolder}/metadata.json`
+          });
+        }
+        /* Cache Storage */
+        if (window.caches) {
+          const cacheNames = await caches.keys();
+          for (let cacheIndex = 0; cacheIndex < cacheNames.length; cacheIndex++) {
+            const name = cacheNames[cacheIndex];
+            const cache = await caches.open(name);
+            const entries = [];
+            const requests = await cache.keys();
+            for (let entryIndex = 0; entryIndex < requests.length; entryIndex++) {
+              const request = requests[entryIndex];
+              const response = await cache.match(request);
+              if (!response) continue;
+              const bodyPath = `caches/${cacheIndex}/entry_${entryIndex}.bin`;
+              const body = await response.clone().arrayBuffer();
+              zip.file(bodyPath, body);
+              entries.push({
+                url: request.url,
+                headers: Array.from(response.headers.entries()),
+                status: response.status,
+                statusText: response.statusText,
+                bodyFile: bodyPath
+              });
+            }
+            const cachePath = `caches/${cacheIndex}/metadata.json`;
+            zip.file(cachePath, JSON.stringify({
+              name,
+              entries
+            }, null, 2));
+            manifest.files.caches.push({
+              metadata: cachePath
+            });
+          }
+        }
+        /* Add manifest last so it describes the complete archive. */
+        zip.file("manifest.json", JSON.stringify(manifest, null, 2));
+        const blob = await zip.generateAsync({
+          type: "blob",
+          compression: "DEFLATE",
+          compressionOptions: {
+            level: 3
+          }
+        });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        link.href = url; link.download = `cattymod-backup-${new Date().toISOString().slice(0,10)}.cmdata`;
-        document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+        link.href = url;
+        link.download = `cattymod-backup-${new Date().toISOString().slice(0, 10)}.cmdata`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
-
+      /* Restore an IndexedDB database from its snapshot. */
       async function restoreIndexedDatabase(snapshot) {
         await new Promise((resolve, reject) => {
           const deletion = indexedDB.deleteDatabase(snapshot.name);
-          deletion.onsuccess = resolve; deletion.onerror = () => reject(deletion.error);
-          deletion.onblocked = () => reject(new Error(`Close other tabs using ${snapshot.name} and try again.`));
+          deletion.onsuccess = resolve;
+          deletion.onerror = () => reject(deletion.error);
+          deletion.onblocked = () => reject(new Error(`Close other tabs using "${snapshot.name}" and try again.`));
         });
         await new Promise((resolve, reject) => {
           const request = indexedDB.open(snapshot.name, snapshot.version || 1);
           request.onupgradeneeded = () => {
             const db = request.result;
             for (const storeInfo of snapshot.stores || []) {
-              const store = db.createObjectStore(storeInfo.name, { keyPath: storeInfo.keyPath, autoIncrement: storeInfo.autoIncrement });
-              for (const index of storeInfo.indexes || []) store.createIndex(index.name, index.keyPath, { unique: index.unique, multiEntry: index.multiEntry });
+              const store = db.createObjectStore(storeInfo.name, {
+                keyPath: storeInfo.keyPath,
+                autoIncrement: storeInfo.autoIncrement
+              });
+              for (const index of storeInfo.indexes || []) {
+                store.createIndex(index.name, index.keyPath, {
+                  unique: index.unique,
+                  multiEntry: index.multiEntry
+                });
+              }
             }
           };
           request.onerror = () => reject(request.error);
           request.onsuccess = () => {
             const db = request.result;
             try {
-              const tx = db.transaction((snapshot.stores || []).map(store => store.name), "readwrite");
+              const storeNames = (snapshot.stores || []).map(store => store.name);
+              if (!storeNames.length) {
+                db.close();
+                resolve();
+                return;
+              }
+              const tx = db.transaction(storeNames, "readwrite");
               for (const storeInfo of snapshot.stores || []) {
                 const store = tx.objectStore(storeInfo.name);
                 for (const record of storeInfo.records || []) {
-                  if (store.keyPath !== null) store.put(record.value);
-                  else store.put(record.value, record.key);
+                  if (store.keyPath !== null) {
+                    store.put(record.value);
+                  } else {
+                    store.put(record.value, record.key);
+                  }
                 }
               }
-              tx.oncomplete = () => { db.close(); resolve(); };
-              tx.onerror = () => { db.close(); reject(tx.error); };
-            } catch (error) { db.close(); reject(error); }
+              tx.oncomplete = () => {
+                db.close();
+                resolve();
+              };
+              tx.onerror = () => {
+                db.close();
+                reject(tx.error);
+              };
+              tx.onabort = () => {
+                db.close();
+                reject(tx.error || new Error("Database restore was cancelled."));
+              };
+            } catch (error) {
+              db.close();
+              reject(error);
+            }
           };
         });
       }
-
-      async function applyCattyModData(file) {
+      /* Import the old version 1 JSON backup format. */
+      async function importLegacyCattyModData(file) {
         let backup;
         try {
           backup = JSON.parse(await file.text());
         } catch {
-          throw new Error("This is not a valid JSON data backup.");
+          throw new Error("This is not a valid CattyMod backup.");
         }
-        if (backup.format !== "CattyMod Data" || backup.version !== 1) throw new Error("This CattyMod backup version is not supported.");
+        if (backup.format !== "CattyMod Data" || backup.version !== 1) {
+          throw new Error("This older CattyMod backup is not supported.");
+        }
         localStorage.clear();
-        for (const [key, value] of Object.entries(backup.localStorage || {})) localStorage.setItem(key, value);
+        for (const [key, value] of Object.entries(backup.localStorage || {})) {
+          localStorage.setItem(key, value);
+        }
         sessionStorage.clear();
-        for (const [key, value] of Object.entries(backup.sessionStorage || {})) sessionStorage.setItem(key, value);
-        for (const database of backup.indexedDB || []) await restoreIndexedDatabase(database);
+        for (const [key, value] of Object.entries(backup.sessionStorage || {})) {
+          sessionStorage.setItem(key, value);
+        }
+        for (const database of backup.indexedDB || []) {
+          await restoreIndexedDatabase(database);
+        }
         for (const cookie of backup.cookies || []) {
           const separator = cookie.indexOf("=");
           if (separator > 0) {
@@ -3479,62 +3875,266 @@
           }
         }
         if (window.caches) {
-          for (const name of await caches.keys()) await caches.delete(name);
+          for (const name of await caches.keys()) {
+            await caches.delete(name);
+          }
           for (const cacheInfo of backup.caches || []) {
             const cache = await caches.open(cacheInfo.name);
             for (const entry of cacheInfo.entries || []) {
-              const response = new Response(new Uint8Array(entry.body), { headers: entry.headers });
+              const response = new Response(new Uint8Array(entry.body), {
+                headers: entry.headers
+              });
               await cache.put(entry.url, response);
             }
           }
         }
-        // Cookies are included in the archive for reference; HttpOnly and protected cookies cannot be restored by page JavaScript.
+      }
+      /* Import a ZIP-based version 2 backup. */
+      async function importZipCattyModData(file) {
+        if (typeof JSZip === "undefined") {
+          throw new Error("JSZip could not be loaded. Please refresh the page.");
+        }
+        let zip;
+        try {
+          zip = await JSZip.loadAsync(file);
+        } catch {
+          throw new Error("This is not a valid CattyMod ZIP backup.");
+        }
+        const manifestFile = zip.file("manifest.json");
+        if (!manifestFile) {
+          throw new Error("The backup is missing its manifest.json file.");
+        }
+        let manifest;
+        try {
+          manifest = JSON.parse(await manifestFile.async("text"));
+        } catch {
+          throw new Error("The backup manifest is damaged.");
+        }
+        if (manifest.format !== "CattyMod Data" || manifest.version !== 2) {
+          throw new Error("This CattyMod backup version is not supported.");
+        }
+        /* Read localStorage. */
+        const localFile = zip.file(manifest.files.localStorage);
+        if (!localFile) throw new Error("localstorage.json is missing.");
+        const local = JSON.parse(await localFile.async("text"));
+        /* Read sessionStorage. */
+        const sessionFile = zip.file(manifest.files.sessionStorage);
+        if (!sessionFile) throw new Error("sessionstorage.json is missing.");
+        const session = JSON.parse(await sessionFile.async("text"));
+        /* Read cookies. */
+        const cookiesFile = zip.file(manifest.files.cookies);
+        const cookies = cookiesFile ? JSON.parse(await cookiesFile.async("text")) : [];
+        /* Reconstruct IndexedDB snapshots before restoring them. */
+        const databases = [];
+        for (const databaseEntry of manifest.files.databases || []) {
+          const metadataFile = zip.file(databaseEntry.metadata);
+          if (!metadataFile) {
+            throw new Error(`Missing database metadata: ${databaseEntry.metadata}`);
+          }
+          const metadata = JSON.parse(await metadataFile.async("text"));
+          const snapshot = {
+            name: metadata.name,
+            version: metadata.version,
+            stores: []
+          };
+          for (const storeInfo of metadata.stores || []) {
+            const recordsFile = zip.file(storeInfo.recordsFile);
+            if (!recordsFile) {
+              throw new Error(`Missing store records: ${storeInfo.recordsFile}`);
+            }
+            const encodedRecords = JSON.parse(await recordsFile.async("text"));
+            const records = [];
+            for (const record of encodedRecords) {
+              records.push({
+                key: await decodeBackupValue(record.key, zip),
+                value: await decodeBackupValue(record.value, zip)
+              });
+            }
+            snapshot.stores.push({
+              name: storeInfo.name,
+              keyPath: storeInfo.keyPath,
+              autoIncrement: storeInfo.autoIncrement,
+              indexes: storeInfo.indexes || [],
+              records
+            });
+          }
+          databases.push(snapshot);
+        }
+        /* Read cache metadata and binary bodies. */
+        const cacheData = [];
+        for (const cacheEntry of manifest.files.caches || []) {
+          const metadataFile = zip.file(cacheEntry.metadata);
+          if (!metadataFile) {
+            throw new Error(`Missing cache metadata: ${cacheEntry.metadata}`);
+          }
+          const metadata = JSON.parse(await metadataFile.async("text"));
+          const entries = [];
+          for (const entry of metadata.entries || []) {
+            const bodyFile = zip.file(entry.bodyFile);
+            if (!bodyFile) {
+              throw new Error(`Missing cache body: ${entry.bodyFile}`);
+            }
+            entries.push({
+              url: entry.url,
+              headers: entry.headers || [],
+              status: entry.status || 200,
+              statusText: entry.statusText || "",
+              body: await bodyFile.async("arraybuffer")
+            });
+          }
+          cacheData.push({
+            name: metadata.name,
+            entries
+          });
+        }
+        /*
+         * Apply the backup after its contents have been read successfully.
+         * Existing data will be replaced.
+         */
+        localStorage.clear();
+        for (const [key, value] of Object.entries(local)) {
+          localStorage.setItem(key, value);
+        }
+        sessionStorage.clear();
+        for (const [key, value] of Object.entries(session)) {
+          sessionStorage.setItem(key, value);
+        }
+        for (const database of databases) {
+          await restoreIndexedDatabase(database);
+        }
+        for (const cookie of cookies) {
+          const separator = cookie.indexOf("=");
+          if (separator > 0) {
+            const name = cookie.slice(0, separator).trim();
+            const value = cookie.slice(separator + 1);
+            document.cookie = `${name}=${value}; path=/; SameSite=Lax`;
+          }
+        }
+        if (window.caches) {
+          for (const name of await caches.keys()) {
+            await caches.delete(name);
+          }
+          for (const cacheInfo of cacheData) {
+            const cache = await caches.open(cacheInfo.name);
+            for (const entry of cacheInfo.entries) {
+              const response = new Response(entry.body, {
+                headers: entry.headers,
+                status: entry.status,
+                statusText: entry.statusText
+              });
+              await cache.put(entry.url, response);
+            }
+          }
+        }
+      }
+      /* Select the correct importer based on the backup file. */
+      async function applyCattyModData(file) {
+        const firstBytes = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+        const isZip = firstBytes[0] === 0x50 && firstBytes[1] === 0x4B;
+        if (isZip) {
+          await importZipCattyModData(file);
+        } else {
+          await importLegacyCattyModData(file);
+        }
+        /*
+         * Cookies that are HttpOnly or protected by the browser cannot
+         * be restored by page JavaScript.
+         */
         window.location.reload();
       }
-
-      if (exportDataButton) exportDataButton.addEventListener("click", async () => {
-        try { exportDataButton.disabled = true; await exportCattyModData(); }
-        catch (error) { console.error("Data export failed:", error); alert("Could not export all browser data: " + error.message); }
-        finally { exportDataButton.disabled = false; }
-      });
-      if (loadDataButton && importDataFile) loadDataButton.addEventListener("click", () => importDataFile.click());
-      if (importDataFile) importDataFile.addEventListener("change", () => {
-        const file = importDataFile.files && importDataFile.files[0];
-        if (!file) return;
-        if (!file.name.toLowerCase().endsWith(".cmdata")) {
-          alert("Please select a .cmdata backup file."); importDataFile.value = ""; return;
-        }
-        pendingImportFile = file;
-        importModalOverlay.hidden = false;
-        document.body.classList.add("modal-open");
-        importModalCancel.focus();
-      });
+      /* Export button. */
+      if (exportDataButton) {
+        exportDataButton.addEventListener("click", async () => {
+          const originalHTML = exportDataButton.innerHTML;
+          try {
+            exportDataButton.disabled = true;
+            if (loadDataButton) loadDataButton.disabled = true;
+            exportDataButton.innerHTML = '<i data-lucide="loader-2" class="spinner"></i> Generating...';
+            lucide.createIcons();
+            await exportCattyModData();
+          } catch (error) {
+            console.error("Data export failed:", error);
+            alert("Could not export all browser data: " + (error.message || error));
+          } finally {
+            exportDataButton.innerHTML = originalHTML;
+            lucide.createIcons();
+            exportDataButton.disabled = false;
+            if (loadDataButton) loadDataButton.disabled = false;
+          }
+        });
+      }
+      /* Open the file picker. */
+      if (loadDataButton && importDataFile) {
+        loadDataButton.addEventListener("click", () => {
+          importDataFile.click();
+        });
+      }
+      /* Show the import confirmation modal. */
+      if (importDataFile) {
+        importDataFile.addEventListener("change", () => {
+          const file = importDataFile.files && importDataFile.files[0];
+          if (!file) return;
+          if (!file.name.toLowerCase().endsWith(".cmdata")) {
+            alert("Please select a .cmdata backup file.");
+            importDataFile.value = "";
+            return;
+          }
+          pendingImportFile = file;
+          if (importModalOverlay) {
+            importModalOverlay.hidden = false;
+            document.body.classList.add("modal-open");
+            if (importModalCancel) {
+              importModalCancel.focus();
+            }
+          }
+        });
+      }
+      /* Close the import modal. */
       function closeImportModal() {
-        importModalOverlay.hidden = true;
+        if (importModalOverlay) {
+          importModalOverlay.hidden = true;
+        }
         document.body.classList.remove("modal-open");
         pendingImportFile = null;
-        if (importDataFile) importDataFile.value = "";
+        if (importDataFile) {
+          importDataFile.value = "";
+        }
       }
-      if (importModalCancel) importModalCancel.addEventListener("click", closeImportModal);
-      if (importModalOverlay) importModalOverlay.addEventListener("click", event => { if (event.target === importModalOverlay) closeImportModal(); });
-      if (importModalConfirm) importModalConfirm.addEventListener("click", async () => {
-        if (!pendingImportFile) return;
-        try {
-          importModalConfirm.disabled = true;
-          await applyCattyModData(pendingImportFile);
-        } catch (error) {
-          console.error("Data import failed:", error);
-          alert("Could not load this backup: " + error.message);
-          closeImportModal();
-        } finally { importModalConfirm.disabled = false; }
-      });
+      if (importModalCancel) {
+        importModalCancel.addEventListener("click", closeImportModal);
+      }
+      if (importModalOverlay) {
+        importModalOverlay.addEventListener("click", event => {
+          if (event.target === importModalOverlay) {
+            closeImportModal();
+          }
+        });
+      }
+      /* Confirm and start importing. */
+      if (importModalConfirm) {
+        importModalConfirm.addEventListener("click", async () => {
+          if (!pendingImportFile) return;
+          try {
+            importModalConfirm.disabled = true;
+            await applyCattyModData(pendingImportFile);
+          } catch (error) {
+            console.error("Data import failed:", error);
+            alert("Could not load this backup: " + (error.message || error));
+            closeImportModal();
+          } finally {
+            importModalConfirm.disabled = false;
+          }
+        });
+      }
+      /* Keep the existing Danger Zone export link working. */
       const dangerExportLink = document.getElementById("danger-export-link");
-      if (dangerExportLink) dangerExportLink.addEventListener("click", event => {
-        event.preventDefault();
-        closeDangerModal();
-        showPage("data");
-      });
-
+      if (dangerExportLink) {
+        dangerExportLink.addEventListener("click", event => {
+          event.preventDefault();
+          closeDangerModal();
+          showPage("data");
+        });
+      }
       /* ------------------------- Danger Zone ------------------------- */
       const dangerZoneToggle = document.getElementById("danger-zone-toggle");
       const dangerZoneContent = document.getElementById("danger-zone-content");
@@ -3606,6 +4206,7 @@
           }
         });
       }
+
       function deleteIndexedDBDatabase(databaseName) {
         return new Promise((resolve, reject) => {
           let request;
@@ -3620,12 +4221,10 @@
           request.onblocked = () => reject(new Error(`Deleting IndexedDB database "${databaseName}" was blocked by another open connection.`));
         });
       }
-
       if (dangerModalConfirm) {
         dangerModalConfirm.addEventListener("click", async () => {
           try {
             localStorage.clear();
-
             const databasesToDelete = [];
             if (clearBackpackCheckbox?.checked) {
               databasesToDelete.push("TW_Backpack");
@@ -3633,7 +4232,6 @@
             if (clearRestorePointsCheckbox?.checked) {
               databasesToDelete.push("TW_RestorePoints");
             }
-
             await Promise.all(databasesToDelete.map(deleteIndexedDBDatabase));
             window.location.replace("/");
           } catch (error) {
