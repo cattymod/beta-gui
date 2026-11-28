@@ -677,6 +677,47 @@
         line-height: 1.6;
       }
 
+      .danger-modal-options {
+        display: grid;
+        gap: 11px;
+        margin-top: 18px;
+      }
+
+      .danger-modal-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 11px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .danger-modal-option input {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        margin: 2px 0 0;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+
+      .danger-modal-option span {
+        display: grid;
+        gap: 3px;
+      }
+
+      .danger-modal-option strong {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .danger-modal-option small {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
       .danger-modal-warning {
         display: flex;
         align-items: flex-start;
@@ -2164,6 +2205,20 @@
         </div>
         <h2 class="danger-modal-title" id="danger-modal-title"> Clear all data? </h2>
         <p class="danger-modal-description" id="danger-modal-description"> Are you sure you want to clear all CattyMod data stored on this website? </p>
+        <div class="danger-modal-options" aria-label="Additional data to clear">
+          <label class="danger-modal-option" for="clear-backpack-checkbox">
+            <input type="checkbox" id="clear-backpack-checkbox" checked>
+            <span>
+              <strong>Clear Backpack</strong>
+            </span>
+          </label>
+          <label class="danger-modal-option" for="clear-restore-points-checkbox">
+            <input type="checkbox" id="clear-restore-points-checkbox" checked>
+            <span>
+              <strong>Clear restore points</strong>
+            </span>
+          </label>
+        </div>
         <div class="danger-modal-warning">
           <i data-lucide="alert-triangle"></i>
           <span> This will permanently delete all saved settings and preferences. This action cannot be undone. </span>
@@ -3264,6 +3319,8 @@
       const dangerModalOverlay = document.getElementById("danger-modal-overlay");
       const dangerModalCancel = document.getElementById("danger-modal-cancel");
       const dangerModalConfirm = document.getElementById("danger-modal-confirm");
+      const clearBackpackCheckbox = document.getElementById("clear-backpack-checkbox");
+      const clearRestorePointsCheckbox = document.getElementById("clear-restore-points-checkbox");
       let previousModalFocus = null;
 
       function openDangerModal() {
@@ -3308,6 +3365,8 @@
           }
           if (event.key === "Tab") {
             const focusable = [
+              clearBackpackCheckbox,
+              clearRestorePointsCheckbox,
               dangerModalCancel,
               dangerModalConfirm
             ].filter(element => element && !element.disabled);
@@ -3324,15 +3383,40 @@
           }
         });
       }
+      function deleteIndexedDBDatabase(databaseName) {
+        return new Promise((resolve, reject) => {
+          let request;
+          try {
+            request = indexedDB.deleteDatabase(databaseName);
+          } catch (error) {
+            reject(error);
+            return;
+          }
+          request.onsuccess = () => resolve();
+          request.onerror = () => reject(request.error || new Error(`Could not delete IndexedDB database "${databaseName}".`));
+          request.onblocked = () => reject(new Error(`Deleting IndexedDB database "${databaseName}" was blocked by another open connection.`));
+        });
+      }
+
       if (dangerModalConfirm) {
-        dangerModalConfirm.addEventListener("click", () => {
+        dangerModalConfirm.addEventListener("click", async () => {
           try {
             localStorage.clear();
+
+            const databasesToDelete = [];
+            if (clearBackpackCheckbox?.checked) {
+              databasesToDelete.push("TW_Backpack");
+            }
+            if (clearRestorePointsCheckbox?.checked) {
+              databasesToDelete.push("TW_RestorePoints");
+            }
+
+            await Promise.all(databasesToDelete.map(deleteIndexedDBDatabase));
             window.location.replace("/");
           } catch (error) {
-            console.error("Failed to clear localStorage:", error);
+            console.error("Failed to clear CattyMod data:", error);
             closeDangerModal();
-            window.alert("Could not clear localStorage. " + "Your browser may be blocking storage access.");
+            window.alert("Could not clear all selected data. " + "Some browser storage may be blocked or still in use.");
           }
         });
       }
