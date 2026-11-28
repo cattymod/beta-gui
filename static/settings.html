@@ -1540,9 +1540,9 @@
             <i data-lucide="box"></i>
             <span class="nav-text">Mods</span>
           </button>
-          <button class="nav-button" data-page="servers">
-            <i data-lucide="server"></i>
-            <span class="nav-text">Servers</span>
+          <button class="nav-button" data-page="data">
+            <i data-lucide="database"></i>
+            <span class="nav-text">Data</span>
           </button>
           <button class="nav-button" data-page="labs">
             <i data-lucide="flask-conical"></i>
@@ -2084,14 +2084,35 @@
               </div>
             </div>
           </section>
-          <!-- SERVERS -->
-          <section id="page-servers" class="page" style="display:none;">
+          <!-- DATA -->
+          <section id="page-data" class="page" style="display:none;">
             <div class="page-header">
-              <h1>Servers</h1>
-              <p>Configure the servers CattyMod uses.</p>
+              <h1>Data</h1>
+              <p>Manage CattyMod data and server settings.</p>
             </div>
             <div class="section">
-              <div class="section-title">Trampoline</div>
+              <div class="section-title">Data Operations</div>
+              <div class="card">
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-title">Export data</div>
+                    <div class="setting-description">Download your browser data as a JSON backup file.</div>
+                  </div>
+                  <button type="button" class="primary-button" id="export-data-button"><i data-lucide="download"></i> Export data</button>
+                </div>
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-title">Load data</div>
+                    <div class="setting-description">Restore data from a previously exported JSON file. Existing data will be replaced.</div>
+                  </div>
+                  <div>
+                    <input type="file" id="import-data-file" accept=".json,.cmdata,application/json" hidden>
+                    <button type="button" class="primary-button" id="load-data-button"><i data-lucide="upload"></i> Load data</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+             <div class="section-title">Trampoline</div>
               <div class="card">
                 <div class="setting-row">
                   <div class="setting-info">
@@ -2204,7 +2225,7 @@
           <i data-lucide="shield-alert"></i>
         </div>
         <h2 class="danger-modal-title" id="danger-modal-title"> Clear all data? </h2>
-        <p class="danger-modal-description" id="danger-modal-description"> Are you sure you want to clear all CattyMod data stored on this website? </p>
+        <p class="danger-modal-description" id="danger-modal-description"> Are you sure you want to clear all CattyMod data stored on this website? You can <a href="#data" id="danger-export-link" style="color:var(--accent);font-weight:600;">back up your data</a> before clearing it. </p>
         <div class="danger-modal-options" aria-label="Additional data to clear">
           <label class="danger-modal-option" for="clear-backpack-checkbox">
             <input type="checkbox" id="clear-backpack-checkbox" checked>
@@ -2227,6 +2248,17 @@
           <button type="button" class="danger-modal-cancel" id="danger-modal-cancel"> Cancel </button>
           <button type="button" class="danger-modal-confirm" id="danger-modal-confirm">
             <i data-lucide="trash-2"></i> Clear all data </button>
+        </div>
+      </section>
+    </div>
+    <div class="danger-modal-overlay" id="import-modal-overlay" hidden>
+      <section class="danger-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+        <div class="danger-modal-icon"><i data-lucide="database"></i></div>
+        <h2 class="danger-modal-title" id="import-modal-title">Load this data backup?</h2>
+        <p class="danger-modal-description" id="import-modal-description">Loading this backup will replace the current local and browser data available to this page. This cannot be undone.</p>
+        <div class="danger-modal-actions">
+          <button type="button" class="danger-modal-cancel" id="import-modal-cancel">Cancel</button>
+          <button type="button" class="danger-modal-confirm" id="import-modal-confirm"><i data-lucide="upload"></i> Replace data</button>
         </div>
       </section>
     </div>
@@ -3202,7 +3234,7 @@
       /* ------------------------- Navigation ------------------------- */
       const navButtons = document.querySelectorAll(".nav-button[data-page]");
       const pages = document.querySelectorAll(".page");
-      const VALID_PAGES = ["general", "appearance", "projects", "navbar", "features", "mods", "servers", "labs", "about"];
+      const VALID_PAGES = ["general", "appearance", "projects", "navbar", "features", "mods", "data", "labs", "about"];
 
       function showPage(pageName, updateHash = true) {
         if (!VALID_PAGES.includes(pageName)) {
@@ -3224,7 +3256,11 @@
       }
 
       function loadPageFromHash() {
-        const hash = window.location.hash.slice(1).toLowerCase();
+        let hash = window.location.hash.slice(1).toLowerCase();
+        if (hash === "server" || hash === "servers") {
+          history.replaceState(null, "", "#data");
+          hash = "data";
+        }
         // Handle Mods navigation.
         if (hash === "mods") {
           showPage("mods", false);
@@ -3312,6 +3348,193 @@
           loadTrampolineServer();
         }
       });
+      /* ------------------------- Data Operations ------------------------- */
+      const exportDataButton = document.getElementById("export-data-button");
+      const loadDataButton = document.getElementById("load-data-button");
+      const importDataFile = document.getElementById("import-data-file");
+      const importModalOverlay = document.getElementById("import-modal-overlay");
+      const importModalCancel = document.getElementById("import-modal-cancel");
+      const importModalConfirm = document.getElementById("import-modal-confirm");
+      let pendingImportFile = null;
+
+      function getCookieData() {
+        return document.cookie.split(";").filter(Boolean).map(cookie => cookie.trim());
+      }
+
+      function requestIndexedDB(databaseName) {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(databaseName);
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const db = request.result;
+            const snapshot = { name: databaseName, version: db.version, stores: [] };
+            const storeNames = Array.from(db.objectStoreNames);
+            if (!storeNames.length) { db.close(); resolve(snapshot); return; }
+            const tx = db.transaction(storeNames, "readonly");
+            for (const storeName of storeNames) {
+              const store = tx.objectStore(storeName);
+              const entry = { name: storeName, keyPath: store.keyPath, autoIncrement: store.autoIncrement, indexes: [], records: [] };
+              for (const indexName of Array.from(store.indexNames)) {
+                const index = store.index(indexName);
+                entry.indexes.push({ name: index.name, keyPath: index.keyPath, unique: index.unique, multiEntry: index.multiEntry });
+              }
+              const cursorRequest = store.openCursor();
+              cursorRequest.onsuccess = () => {
+                const cursor = cursorRequest.result;
+                if (cursor) {
+                  entry.records.push({ key: cursor.key, value: cursor.value });
+                  cursor.continue();
+                } else snapshot.stores.push(entry);
+              };
+            }
+            tx.oncomplete = () => { db.close(); resolve(snapshot); };
+            tx.onerror = () => { db.close(); reject(tx.error); };
+          };
+        });
+      }
+
+      async function exportCattyModData() {
+        const local = {}, session = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i); local[key] = localStorage.getItem(key);
+        }
+        for (let i = 0; i < sessionStorage.length; i++) {
+          const key = sessionStorage.key(i); session[key] = sessionStorage.getItem(key);
+        }
+        const databases = indexedDB.databases ? await indexedDB.databases() : [];
+        const indexed = [];
+        for (const database of databases) if (database.name) indexed.push(await requestIndexedDB(database.name));
+        const cacheNames = window.caches ? await caches.keys() : [];
+        const cacheData = [];
+        for (const name of cacheNames) {
+          const cache = await caches.open(name);
+          const entries = [];
+          for (const request of await cache.keys()) {
+            const response = await cache.match(request);
+            entries.push({ url: request.url, headers: Array.from(response.headers.entries()), body: await response.clone().arrayBuffer().then(buffer => Array.from(new Uint8Array(buffer))) });
+          }
+          cacheData.push({ name, entries });
+        }
+        const backup = { format: "CattyMod Data", version: 1, exportedAt: new Date().toISOString(), localStorage: local, sessionStorage: session, cookies: getCookieData(), indexedDB: indexed, caches: cacheData };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url; link.download = `cattymod-backup-${new Date().toISOString().slice(0,10)}.cmdata`;
+        document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+      }
+
+      async function restoreIndexedDatabase(snapshot) {
+        await new Promise((resolve, reject) => {
+          const deletion = indexedDB.deleteDatabase(snapshot.name);
+          deletion.onsuccess = resolve; deletion.onerror = () => reject(deletion.error);
+          deletion.onblocked = () => reject(new Error(`Close other tabs using ${snapshot.name} and try again.`));
+        });
+        await new Promise((resolve, reject) => {
+          const request = indexedDB.open(snapshot.name, snapshot.version || 1);
+          request.onupgradeneeded = () => {
+            const db = request.result;
+            for (const storeInfo of snapshot.stores || []) {
+              const store = db.createObjectStore(storeInfo.name, { keyPath: storeInfo.keyPath, autoIncrement: storeInfo.autoIncrement });
+              for (const index of storeInfo.indexes || []) store.createIndex(index.name, index.keyPath, { unique: index.unique, multiEntry: index.multiEntry });
+            }
+          };
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const db = request.result;
+            try {
+              const tx = db.transaction((snapshot.stores || []).map(store => store.name), "readwrite");
+              for (const storeInfo of snapshot.stores || []) {
+                const store = tx.objectStore(storeInfo.name);
+                for (const record of storeInfo.records || []) {
+                  if (store.keyPath !== null) store.put(record.value);
+                  else store.put(record.value, record.key);
+                }
+              }
+              tx.oncomplete = () => { db.close(); resolve(); };
+              tx.onerror = () => { db.close(); reject(tx.error); };
+            } catch (error) { db.close(); reject(error); }
+          };
+        });
+      }
+
+      async function applyCattyModData(file) {
+        let backup;
+        try {
+          backup = JSON.parse(await file.text());
+        } catch {
+          throw new Error("This is not a valid JSON data backup.");
+        }
+        if (backup.format !== "CattyMod Data" || backup.version !== 1) throw new Error("This CattyMod backup version is not supported.");
+        localStorage.clear();
+        for (const [key, value] of Object.entries(backup.localStorage || {})) localStorage.setItem(key, value);
+        sessionStorage.clear();
+        for (const [key, value] of Object.entries(backup.sessionStorage || {})) sessionStorage.setItem(key, value);
+        for (const database of backup.indexedDB || []) await restoreIndexedDatabase(database);
+        for (const cookie of backup.cookies || []) {
+          const separator = cookie.indexOf("=");
+          if (separator > 0) {
+            const name = cookie.slice(0, separator).trim();
+            const value = cookie.slice(separator + 1);
+            document.cookie = `${name}=${value}; path=/; SameSite=Lax`;
+          }
+        }
+        if (window.caches) {
+          for (const name of await caches.keys()) await caches.delete(name);
+          for (const cacheInfo of backup.caches || []) {
+            const cache = await caches.open(cacheInfo.name);
+            for (const entry of cacheInfo.entries || []) {
+              const response = new Response(new Uint8Array(entry.body), { headers: entry.headers });
+              await cache.put(entry.url, response);
+            }
+          }
+        }
+        // Cookies are included in the archive for reference; HttpOnly and protected cookies cannot be restored by page JavaScript.
+        window.location.reload();
+      }
+
+      if (exportDataButton) exportDataButton.addEventListener("click", async () => {
+        try { exportDataButton.disabled = true; await exportCattyModData(); }
+        catch (error) { console.error("Data export failed:", error); alert("Could not export all browser data: " + error.message); }
+        finally { exportDataButton.disabled = false; }
+      });
+      if (loadDataButton && importDataFile) loadDataButton.addEventListener("click", () => importDataFile.click());
+      if (importDataFile) importDataFile.addEventListener("change", () => {
+        const file = importDataFile.files && importDataFile.files[0];
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith(".cmdata")) {
+          alert("Please select a .cmdata backup file."); importDataFile.value = ""; return;
+        }
+        pendingImportFile = file;
+        importModalOverlay.hidden = false;
+        document.body.classList.add("modal-open");
+        importModalCancel.focus();
+      });
+      function closeImportModal() {
+        importModalOverlay.hidden = true;
+        document.body.classList.remove("modal-open");
+        pendingImportFile = null;
+        if (importDataFile) importDataFile.value = "";
+      }
+      if (importModalCancel) importModalCancel.addEventListener("click", closeImportModal);
+      if (importModalOverlay) importModalOverlay.addEventListener("click", event => { if (event.target === importModalOverlay) closeImportModal(); });
+      if (importModalConfirm) importModalConfirm.addEventListener("click", async () => {
+        if (!pendingImportFile) return;
+        try {
+          importModalConfirm.disabled = true;
+          await applyCattyModData(pendingImportFile);
+        } catch (error) {
+          console.error("Data import failed:", error);
+          alert("Could not load this backup: " + error.message);
+          closeImportModal();
+        } finally { importModalConfirm.disabled = false; }
+      });
+      const dangerExportLink = document.getElementById("danger-export-link");
+      if (dangerExportLink) dangerExportLink.addEventListener("click", event => {
+        event.preventDefault();
+        closeDangerModal();
+        showPage("data");
+      });
+
       /* ------------------------- Danger Zone ------------------------- */
       const dangerZoneToggle = document.getElementById("danger-zone-toggle");
       const dangerZoneContent = document.getElementById("danger-zone-content");
