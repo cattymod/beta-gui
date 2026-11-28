@@ -1,0 +1,302 @@
+{
+  "repo_notes": [
+    {
+      "content": ""
+    }
+  ],
+  "pages": [
+    {
+      "title": "Overview",
+      "purpose": "What cattymod/scratch-gui is, relation to upstream scratch-gui/TurboWarp, high-level architecture, links to child pages.",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Getting Started & Build System",
+      "purpose": "npm scripts, webpack multi-entry config, babel/eslint, dependencies on scratch-vm/render/blocks/paint.",
+      "parent": "Overview",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Playground Entrypoints & Static Assets",
+      "purpose": "editor/player/fullscreen/embed/addon-settings/credits entrypoints, EJS templates, service worker, static/ HTML files and manifest.",
+      "parent": "Overview",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Application Shell & State Management",
+      "purpose": "How the GUI component tree, HOC composition and Redux store fit together; links to children.",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "GUI Container and HOC Composition",
+      "purpose": "src/containers/gui.jsx, app-state-hoc, error boundary, vm-listener, font loader, query parser HOCs.",
+      "parent": "Application Shell & State Management",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Redux Reducers Reference",
+      "purpose": "Catalog of src/reducers: gui, modals, menus, mode, stage-size, targets, toolbox, monitors, tw, vm-status, locales, project-title.",
+      "parent": "Application Shell & State Management",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Project Lifecycle State Machine",
+      "purpose": "project-state reducer, project-fetcher/saver HOCs, vm-manager, hash parser, storage, sb3 download/upload.",
+      "parent": "Application Shell & State Management",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "TurboWarp State Manager & Settings Modal",
+      "purpose": "URL/hash settings persistence, advanced settings modal, custom stage size, packager integration.",
+      "parent": "Application Shell & State Management",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Editor UI",
+      "purpose": "Overview of editor surfaces: menu bar, blocks workspace, asset tabs, stage; links to children.",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Menu Bar",
+      "purpose": "MenuBar component, menus reducer tree, settings menu, news, save status, account/author info, time travel modes.",
+      "parent": "Editor UI",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Blocks Workspace",
+      "purpose": "Blocks container, scratch-blocks integration, toolbox XML generation, custom procedures, dynamic blocks, prompts.",
+      "parent": "Editor UI",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Stage, Monitors and Controls",
+      "purpose": "Stage container/renderer wiring, stage header & sizing, green flag/stop, monitors and monitor list, question prompt.",
+      "parent": "Editor UI",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Sprites, Costumes and Sounds Panes",
+      "purpose": "Target pane, sprite selector, costume tab, paint editor wrapper, sound tab, file uploader, drag & drop, backpack.",
+      "parent": "Editor UI",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Sound Editor & Audio Pipeline",
+      "purpose": "sound-editor container/component, audio trimmer, effects, recorder, record modal, shared audio context.",
+      "parent": "Editor UI",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Shared UI Primitives & Styling",
+      "purpose": "Modal, library, filter, buttons, action menu, cards/context menu, spinners, CSS variables and z-index conventions.",
+      "parent": "Editor UI",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Libraries, Assets and Extensions",
+      "purpose": "Overview of asset libraries and extension loading; links to children.",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Asset Libraries (Sprites, Costumes, Backdrops, Sounds)",
+      "purpose": "Static JSON library schema, tags, library modal containers and favorites.",
+      "parent": "Libraries, Assets and Extensions",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Extension System",
+      "purpose": "Built-in extension index, remote extension gallery, custom extension modal, extension GUI API, security manager prompts.",
+      "parent": "Libraries, Assets and Extensions",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Tutorials, Decks and Cards",
+      "purpose": "Tutorial decks, how-to cards, tips library, tutorial-from-url handling.",
+      "parent": "Libraries, Assets and Extensions",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Addons Subsystem",
+      "purpose": "Overview of the ScratchAddons-derived addon framework; links to children.",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Addon API, Settings Store and Settings UI",
+      "purpose": "AddonRunner, Tab API, SettingsStore persistence/migrations, settings page, hooks.",
+      "parent": "Addons Subsystem",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Addon Build Pipeline & Generated Files",
+      "purpose": "pull.js upstream sync, generated manifests/entries/upstream-meta, addon l10n files.",
+      "parent": "Addons Subsystem",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Individual Addons Catalog",
+      "purpose": "Notable addons: folders, gamepad, debugger, editor-devtools, onion-skinning, themes, manifest entry pattern.",
+      "parent": "Addons Subsystem",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Platform Features & Integrations",
+      "purpose": "Cross-cutting features layered on top of the editor; links to children.",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Cloud Variables & Username",
+      "purpose": "cloud-provider websocket client, cloud-manager HOC, cloud badge, username modal/change.",
+      "parent": "Platform Features & Integrations",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Themes, Accent Colors and Localization",
+      "purpose": "Theme system (gui/blocks/accent), theme persistence, l10n translations, language selector, locales reducer.",
+      "parent": "Platform Features & Integrations",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Restore Points, Fonts and Security",
+      "purpose": "Restore point API/manager/modal, custom fonts modal, security manager sandboxing policy.",
+      "parent": "Platform Features & Integrations",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Alerts, Errors and Browser Support",
+      "purpose": "Alerts system, crash message/error boundary, browser/WebGL unsupported modals, telemetry modal, environment prober.",
+      "parent": "Platform Features & Integrations",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Project Metadata, Homepage and Hardware",
+      "purpose": "Project meta fetcher, project input, studioview/featured projects, description, peripheral connection modal.",
+      "parent": "Platform Features & Integrations",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Testing & CI",
+      "purpose": "Overview of test strategy and automation; links to children.",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    }
+  ]
+}
