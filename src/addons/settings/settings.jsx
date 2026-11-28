@@ -1110,7 +1110,7 @@ class AddonSettingsComponent extends React.Component {
                             className={styles.feedbackButtonOuter}
                         >
                             <span className={styles.feedbackButtonInner}>
-                                {settingsTranslations.addonFeedback}
+                                Mods Feedback
                             </span>
                         </a>
                     </div>
