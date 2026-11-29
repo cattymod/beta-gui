@@ -66,11 +66,27 @@ jobs:
           find ./build -type f -name "green-flag*.svg" -exec cp /tmp/green-flag.svg {} \;
           rm /tmp/green-flag.svg
 
+      
       - name: Generate README Jekyll site
         run: |
           mkdir -p build/readme
 
-          cp README.md build/readme/index.md
+          python3 - <<'PY'
+          from pathlib import Path
+
+          readme = Path("README.md").read_text()
+
+          front_matter = """---
+          layout: default
+          title: README
+          ---
+
+          """
+
+          Path("build/readme/index.md").write_text(
+              front_matter + readme
+          )
+          PY
 
           cat > build/readme/_config.yml <<'EOF'
           theme: jekyll-theme-primer
