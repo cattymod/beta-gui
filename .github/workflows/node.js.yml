@@ -89,13 +89,18 @@ jobs:
           cat > build/readme/.nojekyll <<'EOF'
           EOF
 
+      
       - name: Build README with Jekyll
         run: |
-          gem install bundler
+          gem install bundler --user-install
+
+          export PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
+
           cd build/readme
           bundle install
           bundle exec jekyll build --destination ../readme-built
           cd ../..
+
           rm -rf build/readme
           mv build/readme-built build/readme
 
