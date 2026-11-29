@@ -62,9 +62,78 @@ jobs:
 
       - name: Replace green flag assets (post-build patch)
         run: |
-          curl -L https://cattymod.app/assets/go-icon/play/flag.svg -o /tmp/green-flag.svg
+          curl -fL https://cattymod.app/assets/go-icon/play/flag.svg -o /tmp/green-flag.svg
           find ./build -type f -name "green-flag*.svg" -exec cp /tmp/green-flag.svg {} \;
           rm /tmp/green-flag.svg
+
+      - name: Generate README Jekyll site
+        run: |
+          mkdir -p build/readme
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          readme = Path("README.md").read_text()
+
+          front_matter = """---
+          layout: default
+          title: README
+          ---
+
+          """
+
+          Path("build/readme/index.md").write_text(
+              front_matter + readme
+          )
+          PY
+
+          cat > build/readme/_config.yml <<'EOF'
+          theme: jekyll-theme-primer
+          title: README
+          baseurl: "/readme"
+          markdown: kramdown
+          kramdown:
+            input: GFM
+          EOF
+
+      - name: Install Jekyll and Primer
+        run: |
+          gem install jekyll jekyll-theme-primer --user-install
+          echo "$(ruby -e 'puts Gem.user_dir')/bin" >> "$GITHUB_PATH"
+
+      - name: Build README with Jekyll
+        run: |
+          jekyll build \
+            --source "$GITHUB_WORKSPACE/build/readme" \
+            --destination "$GITHUB_WORKSPACE/build/readme-built"
+
+          rm -rf build/readme
+          mv build/readme-built build/readme
+
+      - name: Configure README edit link
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          index = Path("build/readme/index.html")
+          content = index.read_text()
+
+          edit_url = "/edit/develop/README.md"
+          
+          content = content.replace(
+              "/edit/gh-pages/index.md",
+              edit_url
+          )
+
+          index.write_text(content)
+          print(f"README edit URL: {edit_url}")
+          PY
+
+      - name: Verify README site
+        run: |
+          test -f build/readme/index.html
+          grep -F "/edit/develop/README.md" build/readme/index.html
+          echo "README Jekyll site successfully generated!"
 
       - name: Fix artifact permissions
         run: chmod -R +rwx ./build/
