@@ -147,7 +147,7 @@ const Footer = () => (
                         />
                     </a>
                                         <a
-                        href="readme.html"
+                        href="readme"
                         target={isEmbedded ? '_blank' : undefined}
                         rel={isEmbedded ? 'noopener noreferrer' : undefined}
                     >
