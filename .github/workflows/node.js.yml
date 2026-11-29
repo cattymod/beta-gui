@@ -66,6 +66,39 @@ jobs:
           find ./build -type f -name "green-flag*.svg" -exec cp /tmp/green-flag.svg {} \;
           rm /tmp/green-flag.svg
 
+      - name: Generate README Jekyll site
+        run: |
+          mkdir -p build/readme
+
+          cp README.md build/readme/index.md
+
+          cat > build/readme/_config.yml <<'EOF'
+          theme: jekyll-theme-primer
+          title: README
+          markdown: kramdown
+          kramdown:
+            input: GFM
+          EOF
+
+          cat > build/readme/Gemfile <<'EOF'
+          source "https://rubygems.org"
+
+          gem "github-pages", group: :jekyll_plugins
+          EOF
+
+          cat > build/readme/.nojekyll <<'EOF'
+          EOF
+
+      - name: Build README with Jekyll
+        run: |
+          gem install bundler
+          cd build/readme
+          bundle install
+          bundle exec jekyll build --destination ../readme-built
+          cd ../..
+          rm -rf build/readme
+          mv build/readme-built build/readme
+
       - name: Fix artifact permissions
         run: chmod -R +rwx ./build/
 
