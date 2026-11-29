@@ -43,7 +43,7 @@ const messages = defineMessages({
 
 const Packager = () => (
     <a
-        href="https://cattymod.app/packager"
+        href="https://packager.cattymod.app"
         target="_blank"
         rel="noopener noreferrer"
     >
