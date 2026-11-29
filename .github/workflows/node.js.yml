@@ -62,7 +62,7 @@ jobs:
 
       - name: Replace green flag assets (post-build patch)
         run: |
-          curl -L https://cattymod.app/assets/go-icon/play/flag.svg -o /tmp/green-flag.svg
+          curl -fL https://cattymod.app/assets/go-icon/play/flag.svg -o /tmp/green-flag.svg
           find ./build -type f -name "green-flag*.svg" -exec cp /tmp/green-flag.svg {} \;
           rm /tmp/green-flag.svg
 
@@ -75,34 +75,33 @@ jobs:
           cat > build/readme/_config.yml <<'EOF'
           theme: jekyll-theme-primer
           title: README
+          baseurl: "/readme"
           markdown: kramdown
           kramdown:
             input: GFM
           EOF
 
-          cat > build/readme/Gemfile <<'EOF'
-          source "https://rubygems.org"
+      - name: Install Jekyll and Primer
+        run: |
+          gem install jekyll jekyll-theme-primer --user-install
 
-          gem "github-pages", group: :jekyll_plugins
-          EOF
+          echo "$(ruby -e 'puts Gem.user_dir')/bin" >> "$GITHUB_PATH"
 
-          cat > build/readme/.nojekyll <<'EOF'
-          EOF
-
-      
       - name: Build README with Jekyll
         run: |
-          gem install bundler --user-install
-
-          export PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
-
           cd build/readme
-          bundle install
-          bundle exec jekyll build --destination ../readme-built
+
+          jekyll build --destination ../readme-built
+
           cd ../..
 
           rm -rf build/readme
           mv build/readme-built build/readme
+
+      - name: Verify README site
+        run: |
+          test -f build/readme/index.html
+          echo "README Jekyll site successfully generated!"
 
       - name: Fix artifact permissions
         run: chmod -R +rwx ./build/
