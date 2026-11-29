@@ -118,8 +118,8 @@ jobs:
           index = Path("build/readme/index.html")
           content = index.read_text()
 
-          edit_url = "https://github.com/${{ github.repository }}/edit/develop/README.md"
-
+          edit_url = "/edit/develop/README.md"
+          
           content = content.replace(
               "/edit/gh-pages/index.md",
               edit_url
