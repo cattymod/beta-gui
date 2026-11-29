@@ -4,7 +4,7 @@ import React from 'react';
 import {FormattedMessage} from 'react-intl';
 import {connect} from 'react-redux';
 
-import check from './check.svg';
+import check from './check-black.svg';
 import dropdownCaret from './dropdown-caret.svg';
 import rainbowIcon from './tw-accent-rainbow.svg';
 
