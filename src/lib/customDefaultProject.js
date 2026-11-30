@@ -4,6 +4,12 @@ export const CUSTOM_DEFAULT_PROJECT_KEY =
 // Christmas-themed December default project.
 const DECEMBER_DEFAULT_PROJECT_ID = '1446109817';
 
+// October default project.
+const OCTOBER_DEFAULT_PROJECT_ID = '1446147113';
+
+// April Fools' Day default project.
+const APRIL_FIRST_DEFAULT_PROJECT_ID = '1446159537';
+
 const getServer = () => {
     try {
         const server = window.localStorage.getItem('cattymod:server');
@@ -163,10 +169,6 @@ export const getCustomDefaultProjectURL =
 
 /*
  * Download the SB3 project as an ArrayBuffer.
- *
- * This is equivalent to the result produced by:
- *
- *     FileReader.readAsArrayBuffer(file)
  */
 export const fetchCustomDefaultProject =
     async () => {
@@ -236,8 +238,7 @@ const waitForVM = () => {
             attempts++;
 
             /*
-             * Stop waiting after 10 seconds so a broken
-             * startup cannot leave an interval running forever.
+             * Stop waiting after 10 seconds.
              */
             if (attempts >= 100) {
                 clearInterval(interval);
@@ -253,11 +254,6 @@ const waitForVM = () => {
 
 /*
  * Load a project into the Scratch VM.
- *
- * This uses the exact same VM operation as the
- * working DevTools test:
- *
- *     vm.loadProject(reader.result)
  */
 export const loadCustomDefaultProject =
     async (vm, projectId = getCustomDefaultProject()) => {
@@ -292,8 +288,7 @@ export const loadCustomDefaultProject =
             await response.arrayBuffer();
 
         /*
-         * Wait a short time immediately before loading
-         * the project into the Scratch VM.
+         * Wait a short time immediately before loading.
          */
         await new Promise(resolve => {
             setTimeout(resolve, 500);
@@ -309,44 +304,66 @@ export const loadCustomDefaultProject =
     };
 
 /*
+ * Get the seasonal default project ID.
+ *
+ * Returns null when:
+ * - Running on file://.
+ * - No seasonal date matches.
+ */
+const getSeasonalDefaultProject = () => {
+    if (window.location.protocol === 'file:') {
+        return null;
+    }
+
+    const date = new Date();
+    const month = date.getMonth();
+    const day = date.getDate();
+
+    // December
+    if (month === 11) {
+        return DECEMBER_DEFAULT_PROJECT_ID;
+    }
+
+    // October
+    if (month === 9) {
+        return OCTOBER_DEFAULT_PROJECT_ID;
+    }
+
+    // April 1st
+    if (month === 3 && day === 1) {
+        return APRIL_FIRST_DEFAULT_PROJECT_ID;
+    }
+
+    return null;
+};
+
+/*
+ * Get the project that should be loaded.
+ *
+ * Custom default projects always take priority
+ * over seasonal defaults.
+ */
+const getDefaultProjectToLoad = () => {
+    const customProject =
+        getCustomDefaultProject();
+
+    if (customProject) {
+        return customProject;
+    }
+
+    return getSeasonalDefaultProject();
+};
+
+/*
  * Run when the New button is clicked.
- *
- * December fallback:
- *
- * December's default project is Christmas-themed because
- * it's the Christmas season! 🎄
- *
- * Load project 1446109817 only when:
- * - The current month is December.
- * - The page is NOT running on file://.
- * - No custom default project has been configured.
- *
- * A custom default project always takes priority.
  */
 export const onNewClick =
     async () => {
-        let projectId =
-            getCustomDefaultProject();
+        const projectId =
+            getDefaultProjectToLoad();
 
         /*
-         * Check whether the December Christmas project
-         * should be used as the default.
-         */
-        if (
-            !projectId &&
-            new Date().getMonth() === 11 &&
-            window.location.protocol !== 'file:'
-        ) {
-            projectId =
-                DECEMBER_DEFAULT_PROJECT_ID;
-
-            console.log(
-                '🎄 December detected! Loading the Christmas-themed default project.'
-            );
-        }
-
-        /*
-         * No custom project or December fallback.
+         * No custom project or seasonal fallback.
          *
          * Allow the normal CattyMod default project
          * to load.
@@ -374,11 +391,10 @@ export const onNewClick =
     };
 
 /*
- * Automatically load the custom default project.
+ * Automatically load the default project.
  *
- * Do not automatically load it when a real project should
- * be present since that indicates a project/editor
- * URL where the normal project should be preserved.
+ * Do not automatically load when a real project
+ * should be present.
  */
 export const initializeCustomDefaultProject =
     async () => {
@@ -394,10 +410,7 @@ export const initializeCustomDefaultProject =
          *
          *     ?project_url
          *
-         * then preserve the project specified by the URL
-         * and do not load the custom default project.
-         *
-         * If both are present, this condition is also true.
+         * preserve the project specified by the URL.
          */
         if (
             url.includes('#') ||
@@ -406,5 +419,9 @@ export const initializeCustomDefaultProject =
             return false;
         }
 
+        /*
+         * Uses the same custom and seasonal default
+         * selection as the New button.
+         */
         return await onNewClick();
     };
