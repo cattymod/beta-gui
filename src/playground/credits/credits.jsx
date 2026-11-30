@@ -107,7 +107,7 @@ const Credits = () => (
                     <a href="https://dinosaurmod.github.io/">DinosaurMod</a> inspired the links in the description of the editor homepage.
                 </p>
                 <p>
-                    The seasonal decorations for the default project are from <a href="https://flaticon.com/">Flaticon</a>.
+                    The Santa Hat for the December default project is from <a href="https://flaticon.com/">Flaticon</a>.
                 </p>
             </section>
         )}
