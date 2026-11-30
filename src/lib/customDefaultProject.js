@@ -1,6 +1,9 @@
 export const CUSTOM_DEFAULT_PROJECT_KEY =
     'cattymod:customDefaultProject';
 
+// Christmas-themed December default project.
+const DECEMBER_DEFAULT_PROJECT_ID = '1446109817';
+
 const getServer = () => {
     try {
         const server = window.localStorage.getItem('cattymod:server');
@@ -249,7 +252,7 @@ const waitForVM = () => {
 };
 
 /*
- * Load the custom default project.
+ * Load a project into the Scratch VM.
  *
  * This uses the exact same VM operation as the
  * working DevTools test:
@@ -257,10 +260,7 @@ const waitForVM = () => {
  *     vm.loadProject(reader.result)
  */
 export const loadCustomDefaultProject =
-    async vm => {
-        const projectId =
-            getCustomDefaultProject();
-
+    async (vm, projectId = getCustomDefaultProject()) => {
         if (!projectId) {
             return false;
         }
@@ -274,12 +274,22 @@ export const loadCustomDefaultProject =
             );
         }
 
-        const projectData =
-            await fetchCustomDefaultProject();
+        const projectURL =
+            await getCustomDefaultProjectURL(
+                projectId
+            );
 
-        if (!projectData) {
-            return false;
+        const response =
+            await fetch(projectURL);
+
+        if (!response.ok) {
+            throw new Error(
+                `Failed to fetch Scratch project: ${response.status}`
+            );
         }
+
+        const projectData =
+            await response.arrayBuffer();
 
         /*
          * Wait a short time immediately before loading
@@ -292,7 +302,7 @@ export const loadCustomDefaultProject =
         await vm.loadProject(projectData);
 
         console.log(
-            `✅ Custom default project ${projectId} loaded`
+            `✅ Default project ${projectId} loaded`
         );
 
         return true;
@@ -301,18 +311,45 @@ export const loadCustomDefaultProject =
 /*
  * Run when the New button is clicked.
  *
- * This contains the original initialization logic.
+ * December fallback:
+ *
+ * December's default project is Christmas-themed because
+ * it's the Christmas season! 🎄
+ *
+ * Load project 1446109817 only when:
+ * - The current month is December.
+ * - The page is NOT running on file://.
+ * - No custom default project has been configured.
+ *
+ * A custom default project always takes priority.
  */
 export const onNewClick =
     async () => {
-        const projectId =
+        let projectId =
             getCustomDefaultProject();
 
         /*
-         * No custom project configured.
+         * Check whether the December Christmas project
+         * should be used as the default.
+         */
+        if (
+            !projectId &&
+            new Date().getMonth() === 11 &&
+            window.location.protocol !== 'file:'
+        ) {
+            projectId =
+                DECEMBER_DEFAULT_PROJECT_ID;
+
+            console.log(
+                '🎄 December detected! Loading the Christmas-themed default project.'
+            );
+        }
+
+        /*
+         * No custom project or December fallback.
          *
-         * Do absolutely nothing and allow the
-         * normal CattyMod default project to load.
+         * Allow the normal CattyMod default project
+         * to load.
          */
         if (!projectId) {
             return false;
@@ -323,11 +360,12 @@ export const onNewClick =
                 await waitForVM();
 
             return await loadCustomDefaultProject(
-                vm
+                vm,
+                projectId
             );
         } catch (e) {
             console.error(
-                '❌ Failed to load custom default project:',
+                '❌ Failed to load default project:',
                 e
             );
 
