@@ -361,10 +361,21 @@ const loadDefaultProject = async (
  * Load seasonal default project when New is clicked if
  * no custom default project is set and not on file:.
  */
+/*
+ * Load seasonal default project 500ms after New is clicked.
+ *
+ * Allows Scratch's original New function to finish first.
+ */
 export const onNewClick = async () => {
-    return await loadDefaultProject(
-        getNewDefaultProjectToLoad()
-    );
+    const projectId = getNewDefaultProjectToLoad();
+
+    if (!projectId) {
+        return false;
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    return await loadDefaultProject(projectId);
 };
 
 /*
