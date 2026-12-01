@@ -9,6 +9,14 @@ const APRIL_FIRST_DEFAULT_PROJECT_ID = '1446159537';
 const SCRATCH_PROJECTS_API =
     'https://projects.scratch.mit.edu/';
 
+const isFileProtocol = () => {
+    try {
+        return window.location.protocol === 'file:';
+    } catch (e) {
+        return false;
+    }
+};
+
 const getServer = () => {
     try {
         const server = window.localStorage.getItem(
@@ -254,7 +262,7 @@ export const loadCustomDefaultProject =
  * Get seasonal default project.
  */
 export const getSeasonalDefaultProject = () => {
-    if (window.location.protocol === 'file:') {
+    if (isFileProtocol()) {
         return null;
     }
 
@@ -281,7 +289,7 @@ export const getSeasonalDefaultProject = () => {
 };
 
 /*
- * Choose default project.
+ * Choose default project for startup.
  *
  * Custom project always takes priority.
  */
@@ -293,18 +301,36 @@ export const getDefaultProjectToLoad = () => {
 };
 
 /*
+ * Choose default project when clicking New.
+ *
+ * Only loads a seasonal project when no custom default
+ * project is set and not running on file:.
+ */
+export const getNewDefaultProjectToLoad = () => {
+    if (getCustomDefaultProject()) {
+        return null;
+    }
+
+    if (isFileProtocol()) {
+        return null;
+    }
+
+    return getSeasonalDefaultProject();
+};
+
+/*
  * Shared default project loading logic.
  *
  * Used by both initialization and New.
  */
 let loadingDefaultProject = false;
 
-const loadDefaultProject = async () => {
+const loadDefaultProject = async (
+    projectId = getDefaultProjectToLoad()
+) => {
     if (loadingDefaultProject) {
         return true;
     }
-
-    const projectId = getDefaultProjectToLoad();
 
     if (!projectId) {
         return false;
@@ -332,12 +358,13 @@ const loadDefaultProject = async () => {
 };
 
 /*
- * Load default project when New is clicked.
- *
- * Does NOT perform URL checks.
+ * Load seasonal default project when New is clicked if
+ * no custom default project is set and not on file:.
  */
 export const onNewClick = async () => {
-    return await loadDefaultProject();
+    return await loadDefaultProject(
+        getNewDefaultProjectToLoad()
+    );
 };
 
 /*
@@ -350,12 +377,14 @@ export const initializeCustomDefaultProject =
         const url = new URL(window.location.href);
 
         if (
-            window.location.protocol === 'file:' ||
+            isFileProtocol() ||
             url.hash ||
             url.searchParams.has('project_url')
         ) {
             return false;
         }
 
-        return await loadDefaultProject();
+        return await loadDefaultProject(
+            getDefaultProjectToLoad()
+        );
     };
