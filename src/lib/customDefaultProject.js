@@ -303,68 +303,64 @@ export const getDefaultProjectToLoad = () => {
 /*
  * Choose default project when clicking New.
  *
- * Only loads a seasonal project when no custom default
- * project is set and not running on file:.
+ * Custom project takes priority over seasonal projects.
+ * URL restrictions do not apply here.
  */
 export const getNewDefaultProjectToLoad = () => {
-    if (getCustomDefaultProject()) {
-        return null;
-    }
-
     if (isFileProtocol()) {
         return null;
     }
 
-    return getSeasonalDefaultProject();
+    return (
+        getCustomDefaultProject() ||
+        getSeasonalDefaultProject()
+    );
 };
 
 /*
- * Shared default project loading logic.
+ * Shared default project loading queue.
  *
- * Used by both initialization and New.
+ * Prevents overlapping loads from being silently discarded.
  */
-let loadingDefaultProject = false;
+let defaultProjectLoadQueue = Promise.resolve();
 
-const loadDefaultProject = async (
+const loadDefaultProject = (
     projectId = getDefaultProjectToLoad()
 ) => {
-    if (loadingDefaultProject) {
-        return true;
-    }
-
     if (!projectId) {
-        return false;
+        return Promise.resolve(false);
     }
 
-    loadingDefaultProject = true;
+    const load = defaultProjectLoadQueue
+        .catch(() => {})
+        .then(async () => {
+            try {
+                const vm = await waitForVM();
 
-    try {
-        const vm = await waitForVM();
+                return await loadCustomDefaultProject(
+                    vm,
+                    projectId
+                );
+            } catch (e) {
+                console.error(
+                    '[CattyMod] Failed to load default project:',
+                    e
+                );
 
-        return await loadCustomDefaultProject(
-            vm,
-            projectId
-        );
-    } catch (e) {
-        console.error(
-            '[CattyMod] Failed to load default project:',
-            e
-        );
+                return false;
+            }
+        });
 
-        return false;
-    } finally {
-        loadingDefaultProject = false;
-    }
+    defaultProjectLoadQueue = load;
+
+    return load;
 };
 
 /*
- * Load seasonal default project when New is clicked if
- * no custom default project is set and not on file:.
- */
-/*
- * Load seasonal default project 500ms after New is clicked.
+ * Load default project when New is clicked.
  *
- * Allows Scratch's original New function to finish first.
+ * Waits 500ms so TurboWarp's original New function
+ * can finish creating its blank project first.
  */
 export const onNewClick = async () => {
     const projectId = getNewDefaultProjectToLoad();
@@ -373,7 +369,9 @@ export const onNewClick = async () => {
         return false;
     }
 
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise(resolve => {
+        setTimeout(resolve, 500);
+    });
 
     return await loadDefaultProject(projectId);
 };
