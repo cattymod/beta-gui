@@ -293,16 +293,13 @@ export const getDefaultProjectToLoad = () => {
 };
 
 /*
- * Load default project when New is clicked.
+ * Shared default project loading logic.
  *
- * Returns true if a custom or seasonal project
- * was successfully loaded.
- *
- * Returns false if normal New behavior should run.
+ * Used by both initialization and New.
  */
 let loadingDefaultProject = false;
 
-export const onNewClick = async () => {
+const loadDefaultProject = async () => {
     if (loadingDefaultProject) {
         return true;
     }
@@ -335,6 +332,15 @@ export const onNewClick = async () => {
 };
 
 /*
+ * Load default project when New is clicked.
+ *
+ * Does NOT perform URL checks.
+ */
+export const onNewClick = async () => {
+    return await loadDefaultProject();
+};
+
+/*
  * Initialize default project.
  *
  * Preserve projects specified in the URL.
@@ -351,5 +357,5 @@ export const initializeCustomDefaultProject =
             return false;
         }
 
-        return await onNewClick();
+        return await loadDefaultProject();
     };
