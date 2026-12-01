@@ -1,18 +1,19 @@
 export const CUSTOM_DEFAULT_PROJECT_KEY =
     'cattymod:customDefaultProject';
 
-// Christmas-themed December default project.
+// Seasonal project IDs.
 const DECEMBER_DEFAULT_PROJECT_ID = '1446109817';
-
-// October default project.
 const OCTOBER_DEFAULT_PROJECT_ID = '1446147113';
-
-// April Fools' Day default project.
 const APRIL_FIRST_DEFAULT_PROJECT_ID = '1446159537';
+
+const SCRATCH_PROJECTS_API =
+    'https://projects.scratch.mit.edu/';
 
 const getServer = () => {
     try {
-        const server = window.localStorage.getItem('cattymod:server');
+        const server = window.localStorage.getItem(
+            'cattymod:server'
+        );
 
         if (server && server.trim()) {
             return server.trim().replace(/\/+$/, '');
@@ -24,53 +25,40 @@ const getServer = () => {
     return 'https://trampoline.turbowarp.org';
 };
 
-const SCRATCH_PROJECTS_API =
-    'https://projects.scratch.mit.edu/';
-
 /*
- * Get the custom default project ID.
+ * Get custom default project ID.
  */
 export const getCustomDefaultProject = () => {
     try {
-        const value =
-            window.localStorage.getItem(
-                CUSTOM_DEFAULT_PROJECT_KEY
-            );
+        const value = window.localStorage.getItem(
+            CUSTOM_DEFAULT_PROJECT_KEY
+        );
 
-        if (!value) {
-            return null;
-        }
+        if (!value) return null;
 
         const projectId = value.trim();
 
-        if (!/^\d+$/.test(projectId)) {
-            return null;
-        }
-
-        return projectId;
+        return /^\d+$/.test(projectId)
+            ? projectId
+            : null;
     } catch (e) {
         return null;
     }
 };
 
 /*
- * Set the custom default project ID.
+ * Set custom default project ID.
  */
 export const setCustomDefaultProject = projectId => {
     try {
-        const value =
-            String(projectId ?? '').trim();
+        const value = String(projectId ?? '').trim();
 
         if (!value) {
-            window.localStorage.removeItem(
-                CUSTOM_DEFAULT_PROJECT_KEY
-            );
+            clearCustomDefaultProject();
             return;
         }
 
-        if (!/^\d+$/.test(value)) {
-            return;
-        }
+        if (!/^\d+$/.test(value)) return;
 
         window.localStorage.setItem(
             CUSTOM_DEFAULT_PROJECT_KEY,
@@ -82,7 +70,7 @@ export const setCustomDefaultProject = projectId => {
 };
 
 /*
- * Remove the custom default project.
+ * Clear custom default project.
  */
 export const clearCustomDefaultProject = () => {
     try {
@@ -95,12 +83,11 @@ export const clearCustomDefaultProject = () => {
 };
 
 /*
- * Get project metadata from the configured server.
+ * Get project metadata.
  */
 export const getCustomDefaultProjectData =
     async projectId => {
-        const id =
-            String(projectId).trim();
+        const id = String(projectId).trim();
 
         if (!/^\d+$/.test(id)) {
             throw new Error(
@@ -118,8 +105,7 @@ export const getCustomDefaultProjectData =
             );
         }
 
-        const data =
-            await response.json();
+        const data = await response.json();
 
         if (
             !data ||
@@ -135,30 +121,25 @@ export const getCustomDefaultProjectData =
     };
 
 /*
- * Get the project token.
+ * Get project token.
  */
 export const getCustomDefaultProjectToken =
     async projectId => {
-        const data =
-            await getCustomDefaultProjectData(
-                projectId
-            );
+        const data = await getCustomDefaultProjectData(
+            projectId
+        );
 
         return data.project_token;
     };
 
 /*
- * Build the Scratch project URL.
+ * Build Scratch project URL.
  */
 export const getCustomDefaultProjectURL =
     async projectId => {
-        const id =
-            String(projectId).trim();
+        const id = String(projectId).trim();
 
-        const token =
-            await getCustomDefaultProjectToken(
-                id
-            );
+        const token = await getCustomDefaultProjectToken(id);
 
         return (
             `${SCRATCH_PROJECTS_API}` +
@@ -168,38 +149,29 @@ export const getCustomDefaultProjectURL =
     };
 
 /*
- * Download the SB3 project as an ArrayBuffer.
+ * Fetch project as ArrayBuffer.
  */
-export const fetchCustomDefaultProject =
-    async () => {
-        const projectId =
-            getCustomDefaultProject();
+export const fetchCustomDefaultProject = async (
+    projectId = getCustomDefaultProject()
+) => {
+    if (!projectId) return null;
 
-        if (!projectId) {
-            return null;
-        }
+    const projectURL =
+        await getCustomDefaultProjectURL(projectId);
 
-        const projectURL =
-            await getCustomDefaultProjectURL(
-                projectId
-            );
+    const response = await fetch(projectURL);
 
-        const response =
-            await fetch(projectURL);
+    if (!response.ok) {
+        throw new Error(
+            `Failed to fetch Scratch project: ${response.status}`
+        );
+    }
 
-        if (!response.ok) {
-            throw new Error(
-                `Failed to fetch Scratch project: ${response.status}`
-            );
-        }
-
-        return response.arrayBuffer();
-    };
+    return response.arrayBuffer();
+};
 
 /*
- * Get the actual Scratch VM.
- *
- * CattyMod exposes the VM as window.vm.
+ * Get Scratch VM.
  */
 const getVM = () => {
     if (
@@ -213,7 +185,7 @@ const getVM = () => {
 };
 
 /*
- * Wait for window.vm to exist.
+ * Wait for Scratch VM.
  */
 const waitForVM = () => {
     return new Promise((resolve, reject) => {
@@ -237,15 +209,11 @@ const waitForVM = () => {
 
             attempts++;
 
-            /*
-             * Stop waiting after 10 seconds.
-             */
             if (attempts >= 100) {
                 clearInterval(interval);
+
                 reject(
-                    new Error(
-                        'Scratch VM was not available'
-                    )
+                    new Error('Scratch VM was not available')
                 );
             }
         }, 100);
@@ -253,13 +221,11 @@ const waitForVM = () => {
 };
 
 /*
- * Load a project into the Scratch VM.
+ * Load project into Scratch VM.
  */
 export const loadCustomDefaultProject =
     async (vm, projectId = getCustomDefaultProject()) => {
-        if (!projectId) {
-            return false;
-        }
+        if (!projectId) return false;
 
         if (
             !vm ||
@@ -270,66 +236,43 @@ export const loadCustomDefaultProject =
             );
         }
 
-        const projectURL =
-            await getCustomDefaultProjectURL(
-                projectId
-            );
-
-        const response =
-            await fetch(projectURL);
-
-        if (!response.ok) {
-            throw new Error(
-                `Failed to fetch Scratch project: ${response.status}`
-            );
-        }
-
         const projectData =
-            await response.arrayBuffer();
+            await fetchCustomDefaultProject(projectId);
 
-        /*
-         * Wait a short time immediately before loading.
-         */
-        await new Promise(resolve => {
-            setTimeout(resolve, 500);
-        });
+        if (!projectData) return false;
 
         await vm.loadProject(projectData);
 
         console.log(
-            `✅ Default project ${projectId} loaded`
+            `[CattyMod] Default project ${projectId} loaded`
         );
 
         return true;
     };
 
 /*
- * Get the seasonal default project ID.
- *
- * Returns null when:
- * - Running on file://.
- * - No seasonal date matches.
+ * Get seasonal default project.
  */
-const getSeasonalDefaultProject = () => {
+export const getSeasonalDefaultProject = () => {
     if (window.location.protocol === 'file:') {
         return null;
     }
 
-    const date = new Date();
-    const month = date.getMonth();
-    const day = date.getDate();
+    const now = new Date();
+    const month = now.getMonth();
+    const day = now.getDate();
 
-    // December
+    // December.
     if (month === 11) {
         return DECEMBER_DEFAULT_PROJECT_ID;
     }
 
-    // October
+    // October.
     if (month === 9) {
         return OCTOBER_DEFAULT_PROJECT_ID;
     }
 
-    // April 1st
+    // April Fools' Day.
     if (month === 3 && day === 1) {
         return APRIL_FIRST_DEFAULT_PROJECT_ID;
     }
@@ -338,90 +281,75 @@ const getSeasonalDefaultProject = () => {
 };
 
 /*
- * Get the project that should be loaded.
+ * Choose default project.
  *
- * Custom default projects always take priority
- * over seasonal defaults.
+ * Custom project always takes priority.
  */
-const getDefaultProjectToLoad = () => {
-    const customProject =
-        getCustomDefaultProject();
-
-    if (customProject) {
-        return customProject;
-    }
-
-    return getSeasonalDefaultProject();
+export const getDefaultProjectToLoad = () => {
+    return (
+        getCustomDefaultProject() ||
+        getSeasonalDefaultProject()
+    );
 };
 
 /*
- * Run when the New button is clicked.
+ * Load default project when New is clicked.
+ *
+ * Returns true if a custom or seasonal project
+ * was successfully loaded.
+ *
+ * Returns false if normal New behavior should run.
  */
-export const onNewClick =
-    async () => {
-        const projectId =
-            getDefaultProjectToLoad();
+let loadingDefaultProject = false;
 
-        /*
-         * No custom project or seasonal fallback.
-         *
-         * Allow the normal CattyMod default project
-         * to load.
-         */
-        if (!projectId) {
-            return false;
-        }
+export const onNewClick = async () => {
+    if (loadingDefaultProject) {
+        return true;
+    }
 
-        try {
-            const vm =
-                await waitForVM();
+    const projectId = getDefaultProjectToLoad();
 
-            return await loadCustomDefaultProject(
-                vm,
-                projectId
-            );
-        } catch (e) {
-            console.error(
-                '❌ Failed to load default project:',
-                e
-            );
+    if (!projectId) {
+        return false;
+    }
 
-            return false;
-        }
-    };
+    loadingDefaultProject = true;
+
+    try {
+        const vm = await waitForVM();
+
+        return await loadCustomDefaultProject(
+            vm,
+            projectId
+        );
+    } catch (e) {
+        console.error(
+            '[CattyMod] Failed to load default project:',
+            e
+        );
+
+        return false;
+    } finally {
+        loadingDefaultProject = false;
+    }
+};
 
 /*
- * Automatically load the default project.
+ * Initialize default project.
  *
- * Do not automatically load when a real project
- * should be present.
+ * Preserve projects specified in the URL.
  */
 export const initializeCustomDefaultProject =
     async () => {
-        const url =
-            window.location.href;
+        const url = new URL(window.location.href);
 
-        /*
-         * If the URL contains either:
-         *
-         *     #
-         *
-         * or:
-         *
-         *     ?project_url
-         *
-         * preserve the project specified by the URL.
-         */
         if (
-            url.includes('#') ||
-            url.includes('?project_url')
+            window.location.protocol === 'file:' ||
+            url.hash ||
+            url.searchParams.has('project_url')
         ) {
             return false;
         }
 
-        /*
-         * Uses the same custom and seasonal default
-         * selection as the New button.
-         */
         return await onNewClick();
     };
