@@ -353,36 +353,32 @@ isCattyModLogoVisible () {
 }
 
 
-    handleClickNew () {
-        const readyToReplaceProject =
-            this.props.confirmReadyToReplaceProject(
-                this.props.intl.formatMessage(
-                    sharedMessages.replaceProjectWarning
-                )
+handleClickNew () {
+    const readyToReplaceProject =
+        this.props.confirmReadyToReplaceProject(
+            this.props.intl.formatMessage(
+                sharedMessages.replaceProjectWarning
+            )
+        );
+
+    this.props.onRequestCloseFile();
+
+    if (readyToReplaceProject) {
+        this.props.onClickNew(
+            this.props.canSave &&
+            this.props.canCreateNew
+        );
+
+        onNewClick().catch(e => {
+            console.error(
+                '❌ Failed to load default project:',
+                e
             );
-
-        this.props.onRequestCloseFile();
-
-        if (readyToReplaceProject) {
-            this.props.onClickNew(
-                this.props.canSave &&
-                this.props.canCreateNew
-            );
-        }
-
-        this.props.onRequestCloseFile();
-
-        if (getCustomDefaultProject()) {
-            onNewClick()
-                .catch(e => {
-                    console.error(
-                        '❌ Failed to load custom default project:',
-                        e
-                    );
-                });
-        }
+        });
     }
 
+    this.props.onRequestCloseFile();
+}
     handleClickNewWindow () {
         this.props.onClickNewWindow();
         this.props.onRequestCloseFile();
