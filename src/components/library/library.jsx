@@ -58,10 +58,12 @@ class LibraryComponent extends React.Component {
             favorites,
             initialFavorites: favorites,
             showAddedToast: false,
-            toastKey: 0
+            toastKey: 0,
+            isClosing: false
         };
 
         this.toastTimeout = null;
+        this.closeTimeout = null;
     }
 
     componentDidMount () {
@@ -99,6 +101,10 @@ class LibraryComponent extends React.Component {
     componentWillUnmount () {
         if (this.toastTimeout) {
             clearTimeout(this.toastTimeout);
+        }
+
+        if (this.closeTimeout) {
+            clearTimeout(this.closeTimeout);
         }
     }
 
@@ -164,7 +170,15 @@ class LibraryComponent extends React.Component {
     }
 
     handleClose () {
-        this.props.onRequestClose();
+        if (this.state.isClosing) return;
+
+        this.setState({
+            isClosing: true
+        });
+
+        this.closeTimeout = setTimeout(() => {
+            this.props.onRequestClose();
+        }, 250);
     }
 
     handleTagClick (tag) {
@@ -330,7 +344,9 @@ class LibraryComponent extends React.Component {
     }
 
     scrollToTop () {
-        this.filteredDataRef.scrollTop = 0;
+        if (this.filteredDataRef) {
+            this.filteredDataRef.scrollTop = 0;
+        }
     }
 
     setFilteredDataRef (ref) {
@@ -348,6 +364,9 @@ class LibraryComponent extends React.Component {
                 contentLabel={this.props.title}
                 id={this.props.id}
                 onRequestClose={this.handleClose}
+                className={classNames({
+                    [styles.libraryClosing]: this.state.isClosing
+                })}
             >
                 {(this.props.filterable || this.props.tags) && (
                     <div className={styles.filterBar}>
