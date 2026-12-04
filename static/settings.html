@@ -1841,6 +1841,22 @@
                   </label>
                 </div>
               </div>
+            </div>
+            <div class="section">
+              <div class="section-title">Libraries</div>
+              <div class="card">
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-title">Bulk Selecting</div>
+                    <div class="setting-description">When selecting Sprites, Assets and Extensions, it will let you select multiple at once.</div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="bulk-costumes-toggle" aria-label="Enable Bulk Selecting">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
           </section>
           <!-- NAVBAR -->
           <section id="page-navbar" class="page" style="display:none;">
@@ -2234,6 +2250,7 @@
       /* ------------------------- Storage Keys ------------------------- */
       const THEME_KEY = "tw:theme";
       const CUSTOM_PROJECT_KEY = "cattymod:customDefaultProject";
+      const BULK_COSTUMES_KEY = "cattymod:bulkCostumes";
       const GO_ICON_KEY = "cattymod:goIcon";
       const MOBILE_TOUCH_CONTROLS_KEY = "cattymod:mobileTouchControls";
       const TABS_MODE_KEY = "cattymod:tabsMode";
@@ -2752,6 +2769,29 @@
           setHtmlFilePickerEnabled(htmlFilePickerToggle.checked);
         });
       }
+      /* ------------------------- Bulk Selecting ------------------------- */
+      const bulkCostumesToggle = document.getElementById("bulk-costumes-toggle");
+
+      function getBulkCostumesEnabled() {
+        return localStorage.getItem(BULK_COSTUMES_KEY) !== "false";
+      }
+
+      function loadBulkCostumes() {
+        if (!bulkCostumesToggle) return;
+        bulkCostumesToggle.checked = getBulkCostumesEnabled();
+      }
+
+      function setBulkCostumesEnabled(enabled) {
+        localStorage.setItem(BULK_COSTUMES_KEY, enabled ? "true" : "false");
+        loadBulkCostumes();
+      }
+
+      if (bulkCostumesToggle) {
+        bulkCostumesToggle.addEventListener("change", () => {
+          setBulkCostumesEnabled(bulkCostumesToggle.checked);
+        });
+      }
+
       /* ------------------------- Custom Default Project ------------------------- */
       const customProjectToggle = document.getElementById("custom-project-toggle");
       const customProjectOptions = document.getElementById("custom-project-options");
@@ -3275,6 +3315,9 @@
         if (event.key === CUSTOM_PROJECT_KEY) {
           loadCustomProject();
         }
+        if (event.key === BULK_COSTUMES_KEY || event.key === null) {
+          loadBulkCostumes();
+        }
         if (event.key === GO_ICON_KEY) {
           loadGoIcon();
         }
@@ -3447,6 +3490,7 @@
       loadBlockStyle();
       loadAccent();
       loadCustomProject();
+      loadBulkCostumes();
       loadGoIcon();
       loadMobileTouchControls();
       loadVerticalTabs();
