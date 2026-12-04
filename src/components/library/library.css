@@ -131,3 +131,20 @@
         transform: translateY(0);
     }
 }
+
+.libraryClosing {
+    animation: libraryPopupHide 250ms ease-in forwards;
+    pointer-events: none;
+}
+
+@keyframes libraryPopupHide {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+}
