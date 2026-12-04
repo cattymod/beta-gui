@@ -59,7 +59,9 @@ class LibraryComponent extends React.Component {
             initialFavorites: favorites,
             showAddedToast: false,
             toastKey: 0,
-            isClosing: false
+            isClosing: false,
+            isOpening: true,
+            isToastClosing: false
         };
 
         this.toastTimeout = null;
@@ -70,6 +72,14 @@ class LibraryComponent extends React.Component {
         setTimeout(() => {
             this.setState({
                 canDisplay: true
+            });
+        });
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                this.setState({
+                    isOpening: false
+                });
             });
         });
 
@@ -124,15 +134,23 @@ class LibraryComponent extends React.Component {
 
         this.setState(oldState => ({
             showAddedToast: true,
+            isToastClosing: false,
             toastKey: oldState.toastKey + 1
         }));
 
         this.toastTimeout = setTimeout(() => {
             this.setState({
-                showAddedToast: false
+                isToastClosing: true
             });
 
-            this.toastTimeout = null;
+            this.toastTimeout = setTimeout(() => {
+                this.setState({
+                    showAddedToast: false,
+                    isToastClosing: false
+                });
+
+                this.toastTimeout = null;
+            }, 250);
         }, 2500);
     }
 
@@ -365,6 +383,7 @@ class LibraryComponent extends React.Component {
                 id={this.props.id}
                 onRequestClose={this.handleClose}
                 className={classNames({
+                    [styles.libraryOpening]: this.state.isOpening,
                     [styles.libraryClosing]: this.state.isClosing
                 })}
             >
@@ -501,7 +520,9 @@ class LibraryComponent extends React.Component {
                 {this.state.showAddedToast && (
                     <div
                         key={this.state.toastKey}
-                        className={styles.addedToast}
+                        className={classNames(styles.addedToast, {
+                            [styles.addedToastClosing]: this.state.isToastClosing
+                        })}
                     >
                         <div className={styles.addedToastContent}>
                             <span className={styles.addedToastCheck}>✓</span>
