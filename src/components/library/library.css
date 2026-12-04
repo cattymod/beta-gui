@@ -148,3 +148,37 @@
         transform: scale(0.94);
     }
 }
+
+.libraryOpening {
+    animation: libraryOpen 250ms ease-out forwards;
+}
+
+.libraryClosing {
+    animation: libraryClose 250ms ease-in forwards;
+}
+
+@keyframes libraryOpen {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.addedToastClosing {
+    animation: addedToastClose 250ms ease-in forwards;
+}
+
+@keyframes addedToastClose {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+}
