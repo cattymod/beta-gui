@@ -24,7 +24,7 @@
     flex-direction: row;
     justify-content: flex-start;
     align-items: center;
-    height: calc($library-filter-bar-height + 2rem); /* padding */
+    height: calc($library-filter-bar-height + 2rem);
     background-color: $looks-transparent;
     padding: 0 1rem;
     font-size: .875rem;
@@ -69,6 +69,8 @@
     justify-content: center;
 }
 
+/* Added! toast */
+
 .addedToast {
     position: fixed;
     bottom: 24px;
@@ -80,7 +82,7 @@
     border-radius: 8px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
     overflow: hidden;
-    animation: addedToastAppear 0.2s ease-out;
+    animation: addedToastAppear 0.2s ease-out both;
 }
 
 .addedToastContent {
@@ -132,42 +134,6 @@
     }
 }
 
-.libraryClosing {
-    animation: libraryPopupHide 250ms ease-in forwards;
-    pointer-events: none;
-}
-
-@keyframes libraryPopupHide {
-    from {
-        opacity: 1;
-        transform: scale(1);
-    }
-
-    to {
-        opacity: 0;
-        transform: scale(0.94);
-    }
-}
-
-.libraryOpening {
-    animation: libraryOpen 250ms ease-out forwards;
-}
-
-.libraryClosing {
-    animation: libraryClose 250ms ease-in forwards;
-}
-
-@keyframes libraryOpen {
-    from {
-        opacity: 0;
-        transform: scale(0.95);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
 .addedToastClosing {
     animation: addedToastClose 250ms ease-in forwards;
 }
@@ -180,5 +146,39 @@
     to {
         opacity: 0;
         transform: translateY(15px);
+    }
+}
+
+/* Library opening and closing */
+
+.libraryOpening {
+    animation: libraryOpen 250ms ease-out both;
+    pointer-events: auto;
+}
+
+.libraryClosing {
+    animation: libraryClose 250ms ease-in both;
+    pointer-events: none;
+}
+
+@keyframes libraryOpen {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes libraryClose {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.94);
     }
 }
