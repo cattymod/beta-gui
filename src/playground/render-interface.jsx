@@ -48,6 +48,7 @@ import {initMenuAnimations} from '../lib/menuAnimations.js';
 import {removeScratch} from '../lib/removeScratch.js';
 import {startTour} from '../lib/tour.js';
 import {startAllMods} from '../lib/modRuntime.js';
+import {autoset} from '../lib/autoset.js';
 
 import styles from './interface.css';
 
@@ -260,9 +261,15 @@ class Interface extends React.Component {
         super(props);
         this.handleUpdateProjectTitle = this.handleUpdateProjectTitle.bind(this);
     }
-    componentDidMount () {
+componentDidMount () {
     this.cleanupMenuAnimations = initMenuAnimations();
 
+    // Automatically configure advanced settings.
+    if (!isEmbedded) {
+        autoset().catch(error => {
+            console.error('[CattyMod] Failed to apply advanced settings:', error);
+        });
+    }
     // Automatically start custom mods outside embeds.
     if (
         !isEmbedded &&
