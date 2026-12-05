@@ -265,12 +265,14 @@ componentDidMount () {
     this.cleanupMenuAnimations = initMenuAnimations();
 
     // Automatically configure advanced settings.
-    if (!isEmbedded) {
-        autoset().catch(error => {
-            console.error('[CattyMod] Failed to apply advanced settings:', error);
-        });
-    }
-    // Automatically start custom mods outside embeds.
+if (
+    !isEmbedded &&
+    localStorage.getItem('cattymod:autoset') === 'true'
+) {
+    autoset().catch(error => {
+        console.error('[CattyMod] Failed to apply advanced settings:', error);
+    });
+}    // Automatically start custom mods outside embeds.
     if (
         !isEmbedded &&
         !window.location.pathname.includes('/embed')
