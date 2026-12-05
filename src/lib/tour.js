@@ -36,6 +36,7 @@ if (document.readyState === 'loading') {
 // ONBOARDING
 // ---------------------------------------------
 
+
 function startOnboarding() {
     if (document.getElementById('cattymod-onboarding')) return;
     if (isCompleted(ONBOARDING_KEY) || isCompleted(TOUR_KEY)) return;
@@ -96,6 +97,17 @@ function startOnboarding() {
     const img = root.querySelector('.illustration');
     const steps = root.querySelectorAll('.step span');
     const right = root.querySelector('.right');
+
+    // Close onboarding and mark it as completed.
+    function closeOnboarding() {
+        try {
+            localStorage.setItem(ONBOARDING_KEY, 'true');
+        } catch (error) {
+            console.error('CattyMod could not save onboarding completion:', error);
+        }
+
+        root.remove();
+    }
 
     function render() {
         content.style.animation = 'none';
@@ -207,12 +219,12 @@ function startOnboarding() {
         }
     }
 
-    root.querySelector('.close').onclick = () => {
-        root.remove();
-    };
+    // Close button.
+    root.querySelector('.close').onclick = closeOnboarding;
 
+    // Clicking the backdrop.
     root.addEventListener('click', e => {
-        if (e.target === root) root.remove();
+        if (e.target === root) closeOnboarding();
     });
 
     render();
@@ -514,12 +526,7 @@ stroke-linecap="round" stroke-linejoin="round">
             iconBox.className = 'cm-icon-box';
 
             iconBox.innerHTML = step.type === 'welcome' ? `
-<svg width="28" height="28" viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2"
-stroke-linecap="round" stroke-linejoin="round">
-<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5 2-8 2-4 1-4 1z"></path>
-<line x1="4" y1="22" x2="4" y2="15"></line>
-</svg>` : `
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flag preview-icon"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></svg>` : `
 <svg width="28" height="28" viewBox="0 0 24 24"
 fill="none" stroke="currentColor" stroke-width="2"
 stroke-linecap="round" stroke-linejoin="round">
