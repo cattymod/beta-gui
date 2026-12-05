@@ -71,7 +71,7 @@ function startOnboarding() {
 #cattymod-onboarding .step span{height:4px;width:24px;border-radius:9px;background:#e5ebf3}
 #cattymod-onboarding .step span.active{background:#2585e8}
 #cattymod-onboarding .typeform{width:100%;min-height:220px;margin:0 0 16px}
-#cattymod-onboarding .typeform [data-tf-live]{width:100%;min-height:220px}
+#cattymod-onboarding .typeform iframe {display: block;width: 100%;min-height: 400px;border: none;border-radius: 10px;}
 #cattymod-onboarding .right.final{text-align:center;align-items:center}
 @keyframes cmfade{from{opacity:0}to{opacity:1}}
 @keyframes cmup{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -127,29 +127,30 @@ function startOnboarding() {
 <p class="body">CattyMod is a Scratch mod that supercharges projects with powerful features to make them run faster and better. We're excited to have you here! Let's get you set up.</p>
 <button class="next" id="cm-next">Let's get started! →</button>`;
 
-        } else if (page === 1) {
-            img.src = 'https://codetorch.net/about-popup/ThinkingFace.png';
+} else if (page === 1) {
+    img.src = 'https://codetorch.net/about-popup/ThinkingFace.png';
 
-            content.innerHTML = `
-<div class="eyebrow">LET'S GET TO KNOW YOU</div>
-<p class="title">A little about you...</p>
-<p class="body">We'd love to learn a little more about you! Feel free to fill out this quick form.</p>
-<div class="typeform"><div data-tf-live="01M93KR5YK6D4NFMNJERSCXQAB"></div></div>
-<button class="next" id="cm-next">Next! →</button>`;
+    content.innerHTML = `
+        <div class="eyebrow">LET'S GET TO KNOW YOU</div>
+        <p class="title">A little about you...</p>
+        <p class="body">We'd love to learn a little more about you! Feel free to fill out this quick form.</p>
 
-            const formScriptUrl = 'https://embed.typeform.com/next/embed.js';
-            let script = document.querySelector('script[data-cattymod-typeform]');
+        <div class="typeform">
+            <iframe
+                src="https://tally.so/r/jeQdJ4?transparentBackground=1&originPage=srcdoc"
+                width="100%"
+                height="400"
+                frameborder="0"
+                marginheight="0"
+                marginwidth="0"
+                title="A little about you"
+                loading="lazy">
+            </iframe>
+        </div>
 
-            if (!script) {
-                script = document.createElement('script');
-                script.src = formScriptUrl;
-                script.async = true;
-                script.dataset.cattymodTypeform = 'true';
-                document.head.appendChild(script);
-            } else if (window.tf && typeof window.tf.load === 'function') {
-                window.tf.load();
-            }
-
+        <button class="next" id="cm-next">Next! →</button>
+    `;
+            
         } else if (page === 2) {
             img.src = 'https://em-content.zobj.net/source/microsoft-3D-fluent/473/paintbrush_1f58c-fe0f.png';
 
