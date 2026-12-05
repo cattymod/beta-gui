@@ -119,7 +119,7 @@ function startOnboarding() {
         img.classList.toggle('paintbrush', page === 2);
 
         if (page === 0) {
-            img.src = 'https://codetorch.net/about-popup/WavingHand.png';
+            img.src = 'https://em-content.zobj.net/source/microsoft-teams/400/waving-hand_1f44b.png';
 
             content.innerHTML = `
 <div class="eyebrow">WELCOME TO CATTYMOD</div>
@@ -128,7 +128,7 @@ function startOnboarding() {
 <button class="next" id="cm-next">Let's get started! →</button>`;
 
 } else if (page === 1) {
-    img.src = 'https://codetorch.net/about-popup/ThinkingFace.png';
+    img.src = 'https://em-content.zobj.net/source/microsoft-teams/400/thinking-face_1f914.png';
 
     content.innerHTML = `
         <div class="eyebrow">LET'S GET TO KNOW YOU</div>
@@ -178,7 +178,7 @@ function startOnboarding() {
             };
 
         } else {
-            img.src = 'https://codetorch.net/about-popup/WavingHand.png';
+            img.src = 'https://em-content.zobj.net/source/microsoft-teams/400/waving-hand_1f44b.png';
 
             content.innerHTML = `
 <div class="eyebrow">YOU'RE ALL SET!</div>
