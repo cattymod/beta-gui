@@ -1840,6 +1840,17 @@
                     <span class="slider"></span>
                   </label>
                 </div>
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-title">Autoset Recommended Settings</div>
+                    <div class="setting-description"> Removes fencing and changes the stage size to 640x360.</div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="autoset-recommended-settings-toggle" aria-label="Autoset Recommended Settings">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                
               </div>
             </div>
             <div class="section">
@@ -2250,6 +2261,7 @@
       /* ------------------------- Storage Keys ------------------------- */
       const THEME_KEY = "tw:theme";
       const CUSTOM_PROJECT_KEY = "cattymod:customDefaultProject";
+      const AUTOSET_RECOMMENDED_SETTINGS_KEY = "cattymod:autosetRecommendedSettings";
       const BULK_COSTUMES_KEY = "cattymod:bulkCostumes";
       const GO_ICON_KEY = "cattymod:goIcon";
       const MOBILE_TOUCH_CONTROLS_KEY = "cattymod:mobileTouchControls";
@@ -2789,6 +2801,26 @@
       if (bulkCostumesToggle) {
         bulkCostumesToggle.addEventListener("change", () => {
           setBulkCostumesEnabled(bulkCostumesToggle.checked);
+        });
+      }
+
+      /* ------------------------- Autoset Recommended Settings ------------------------- */
+      const autosetRecommendedSettingsToggle = document.getElementById("autoset-recommended-settings-toggle");
+
+      function loadAutosetRecommendedSettings() {
+        if (!autosetRecommendedSettingsToggle) return;
+        autosetRecommendedSettingsToggle.checked =
+          localStorage.getItem(AUTOSET_RECOMMENDED_SETTINGS_KEY) === "true";
+      }
+
+      if (autosetRecommendedSettingsToggle) {
+        loadAutosetRecommendedSettings();
+        autosetRecommendedSettingsToggle.addEventListener("change", () => {
+          localStorage.setItem(
+            AUTOSET_RECOMMENDED_SETTINGS_KEY,
+            autosetRecommendedSettingsToggle.checked ? "true" : "false"
+          );
+          applySettingsAccent();
         });
       }
 
