@@ -109,6 +109,10 @@ const Credits = () => (
                 <p>
                     The Santa Hat for the December default project is from <a href="https://flaticon.com/">Flaticon</a>.
                 </p>
+                
+                <p>
+                    The "Unsandboxed Style" is inspired by <a href="https://alpha.unsandboxed.org/">Unsandboxed</a>.
+                </p>
             </section>
         )}
 
