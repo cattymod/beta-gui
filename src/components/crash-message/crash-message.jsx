@@ -25,20 +25,9 @@ const CrashMessage = props => (
     <FormattedMessage
         defaultMessage={'We are so sorry, but it looks like the page has crashed.' +
             ' Please refresh your page to try' +
-            ' again. You might get more luck on <link>CattyMod Lite</link>.'}
+            ' again. You might get more luck on CattyMod Lite.'}
         description="Message to inform the user that page has crashed."
         id="tw.gui.crashMessage.description"
-        values={{
-            link: chunks => (
-                <a
-                    href="https://lite.cattymod.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    {chunks}
-                </a>
-            )
-        }}
     />
 </p>
             {props.errorMessage && (
