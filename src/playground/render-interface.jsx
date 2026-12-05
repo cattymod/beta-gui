@@ -290,18 +290,16 @@ class Interface extends React.Component {
     }
 }
 
-    showTourIfNeeded () {
+showTourIfNeeded () {
     if (
         !this.props.isPlayerOnly &&
         window.location.pathname.includes('editor') &&
-        localStorage.getItem('cattymod:tourCompleted') !== 'true'
+        localStorage.getItem('cattymod:tourCompleted') !== 'true' &&
+        localStorage.getItem('cattymod:onboardingCompleted') === 'true'
     ) {
-        startTour(() => {
-            localStorage.setItem('cattymod:tourCompleted', 'true');
-        });
+        startTour();
     }
-}
-    
+}    
     componentWillUnmount () {
     if (this.cleanupMenuAnimations) {
         this.cleanupMenuAnimations();
