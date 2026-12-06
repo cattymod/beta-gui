@@ -294,12 +294,12 @@ showTourIfNeeded () {
     if (
         !this.props.isPlayerOnly &&
         window.location.pathname.includes('editor') &&
-        localStorage.getItem('cattymod:tourCompleted') !== 'true' &&
-        localStorage.getItem('cattymod:onboardingCompleted') === 'true'
+        localStorage.getItem('cattymod:tourCompleted') !== 'true'
     ) {
         startTour();
     }
-}    
+}
+    
     componentWillUnmount () {
     if (this.cleanupMenuAnimations) {
         this.cleanupMenuAnimations();
