@@ -111,7 +111,7 @@ const Credits = () => (
                 </p>
                 
                 <p>
-                    The "Unsandboxed Style" is inspired by <a href="https://alpha.unsandboxed.org/">Unsandboxed</a>.
+                    The "CattyMod Style" is inspired by <a href="https://alpha.unsandboxed.org/">Unsandboxed</a>.
                 </p>
             </section>
         )}
