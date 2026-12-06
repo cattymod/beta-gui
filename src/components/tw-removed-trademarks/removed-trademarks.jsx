@@ -7,7 +7,7 @@ const RemovedTrademarks = () => (
     Some items that contained Scratch trademarks are no longer listed here.
     However, you could{' '}
     <a
-        href="https://scratch.mit.edu/projects/1448168447/editor/"
+        href="https://cattymod.app/projects/1448168447/editor/"
         target="_blank"
         rel="noopener noreferrer"
     >
