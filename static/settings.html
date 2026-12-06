@@ -224,6 +224,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 20px;
+        flex-wrap: wrap;
       }
 
       .setting-row+.setting-row {
@@ -244,6 +245,7 @@
 
       .setting-info {
         min-width: 0;
+        flex: 1 1 180px;
       }
 
       .setting-title {
@@ -282,6 +284,10 @@
         cursor: pointer;
         outline: none;
         transition: border-color .15s ease, box-shadow .15s ease;
+      }
+
+      .setting-row>.setting-select {
+        max-width: 100%;
       }
 
       .setting-select:focus {
@@ -408,6 +414,51 @@
       .preset-btn:hover {
         background: var(--hover);
         border-color: var(--accent);
+      }
+
+      .preset-btn.active {
+        background: color-mix(in srgb, var(--accent) 14%, var(--input));
+        border-color: var(--accent);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .stage-size-controls {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        width: 100%;
+        max-width: 320px;
+      }
+
+      .stage-size-input-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .stage-size-dimensions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .stage-size-dim-input {
+        min-width: 0;
+        text-align: center;
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+
+      .stage-size-separator {
+        color: var(--muted);
+        font-weight: 600;
+        user-select: none;
+        flex-shrink: 0;
       }
 
       /* Buttons */
@@ -983,32 +1034,6 @@
         border-top: 1px solid var(--border);
       }
 
-      .dashboard-status {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
-
-      .dashboard-status-item {
-        flex: 1 1 130px;
-        padding: 15px;
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-      }
-
-      .dashboard-status-label {
-        color: var(--muted);
-        font-size: 12px;
-      }
-
-      .dashboard-status-value {
-        font-size: 15px;
-        font-weight: 650;
-        margin-top: 6px;
-        text-transform: capitalize;
-      }
-
       @media (max-width: 600px) {
         .dashboard-grid {
           grid-template-columns: 1fr;
@@ -1063,7 +1088,6 @@
           padding: 42px 34px 70px;
         }
 
-        /* Let the Mods page use the entire available content width */
         #page-mods {
           width: 100%;
           max-width: none;
@@ -1083,10 +1107,25 @@
 
         .setting-row {
           align-items: flex-start;
+          gap: 12px;
         }
 
-        .setting-select {
-          min-width: 135px;
+        .setting-info {
+          flex: 1 1 100%;
+        }
+
+        .setting-row>.setting-select {
+          width: 100%;
+          min-width: 0;
+        }
+
+        .setting-row>.switch {
+          margin-left: auto;
+        }
+
+        .stage-size-controls {
+          max-width: 100%;
+          align-items: flex-start;
         }
 
         .danger-zone-header {
@@ -1136,44 +1175,11 @@
         min-width: 0;
       }
 
-      /* Responsive setting rows */
-      .setting-row {
-        flex-wrap: wrap;
-      }
-
-      .setting-info {
-        flex: 1 1 180px;
-      }
-
-      .setting-row>.setting-select {
-        max-width: 100%;
-      }
-
-      @media (max-width: 700px) {
-        .setting-row {
-          gap: 12px;
-        }
-
-        .setting-info {
-          flex: 1 1 100%;
-        }
-
-        .setting-row>.setting-select {
-          width: 100%;
-          min-width: 0;
-        }
-
-        .setting-row>.switch {
-          margin-left: auto;
-        }
-      }
-
       /* Gradient Accent Support */
       body.gradient-accent {
         --accent-hover: var(--accent);
       }
 
-      /* Active navigation */
       body.gradient-accent .nav-button.active {
         background: var(--accent-gradient);
         color: white;
@@ -1182,20 +1188,17 @@
         animation: rainbow-shift 4s linear infinite;
       }
 
-      /* Active navigation icons */
       body.gradient-accent .nav-button.active svg {
         color: white;
         stroke: white;
       }
 
-      /* Enabled switches */
       body.gradient-accent .switch input:checked+.slider {
         background: var(--accent-gradient);
         background-size: 200% 100%;
         animation: rainbow-shift 4s linear infinite;
       }
 
-      /* Primary buttons */
       body.gradient-accent .primary-button {
         background: var(--accent-gradient);
         background-size: 200% 100%;
@@ -1207,7 +1210,6 @@
         filter: brightness(.92);
       }
 
-      /* Accent-colored links */
       body.gradient-accent a[style*="--accent"],
       body.gradient-accent .commit-version a {
         background: var(--accent-gradient);
@@ -1218,19 +1220,16 @@
         animation: rainbow-shift 4s linear infinite;
       }
 
-      /* Focus indicators */
       body.gradient-accent .setting-select:focus,
       body.gradient-accent .text-input:focus {
         border-color: var(--accent);
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
       }
 
-      /* Hover borders */
       body.gradient-accent .preset-btn:hover {
         border-color: var(--accent);
       }
 
-      /* Keep gradients visible on the whole interface */
       body.gradient-accent .danger-zone-card {
         border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
       }
@@ -1302,7 +1301,6 @@
         object-fit: contain;
       }
 
-      /* The TurboWarp asset is white, so invert it in light mode. */
       body:not(.dark):not(.midnight) .turbowarp-mod-icon {
         filter: brightness(0);
       }
@@ -1329,7 +1327,6 @@
         color: var(--muted);
       }
 
-      /* Back navigation */
       .mods-back-button {
         display: inline-flex;
         align-items: center;
@@ -1356,7 +1353,6 @@
         height: 17px;
       }
 
-      /* Custom Mods */
       .custom-mod-list {
         border-top: 1px solid var(--border);
       }
@@ -1444,7 +1440,6 @@
         border-color: #e53935;
       }
 
-      /* Warning */
       .mods-warning {
         margin-top: 20px;
         padding: 17px;
@@ -1474,7 +1469,6 @@
         color: var(--muted);
       }
 
-      /* Editor */
       .mods-editor-padding {
         padding: 0 18px 18px;
       }
@@ -1857,19 +1851,34 @@
                     <span class="slider"></span>
                   </label>
                 </div>
-                <div class="setting-row">
-                  <div class="setting-info">
-                    <div class="setting-title">CattyMod Style</div>
-                    <div class="setting-description"> Make the editor look more fresh and neatly designed.</div>
-                  </div>
-                  <button type="button" class="primary-button" onclick="openAutosetRecommendedSettingsEditor()" style="margin-top:0;">
-                    <i data-lucide="code"></i> Open in Mod Editor </button>
-                </div>
               </div>
             </div>
             <div class="section">
               <div class="section-title">PLAYER</div>
               <div class="card">
+                <div class="setting-row" id="stage-size-row">
+                  <div class="setting-info">
+                    <div class="setting-title">Stage Size</div>
+                    <div class="setting-description"> Set the default stage size in pixels (width×height) for the player. </div>
+                  </div>
+                  <div class="stage-size-controls">
+                    <div class="stage-size-input-row">
+                      <div class="stage-size-dimensions">
+                        <input id="stage-size-width" class="text-input stage-size-dim-input" type="number" min="1" max="99999" placeholder="640" inputmode="numeric" autocomplete="off" aria-label="Stage Width">
+                        <span class="stage-size-separator" aria-hidden="true">×</span>
+                        <input id="stage-size-height" class="text-input stage-size-dim-input" type="number" min="1" max="99999" placeholder="360" inputmode="numeric" autocomplete="off" aria-label="Stage Height">
+                      </div>
+                      <button type="button" class="mods-small-button" id="stage-size-reset-btn" style="padding: 11px 12px; font-size: 13px; flex-shrink: 0;">
+                        <i data-lucide="rotate-ccw"></i>
+                        <span>Reset</span>
+                      </button>
+                    </div>
+                    <div class="preset-buttons" style="margin-top: 0; justify-content: flex-end;">
+                      <button type="button" class="preset-btn stage-size-preset" data-size="640x360">Widescreen (Default)</button>
+                      <button type="button" class="preset-btn stage-size-preset" data-size="480x360">Scratch (4:3)</button>
+                    </div>
+                  </div>
+                </div>
                 <div class="setting-row" id="studio-view-row">
                   <div class="setting-info">
                     <div class="setting-title">Studio View</div>
@@ -2308,6 +2317,8 @@
       const COMMUNITY_ENABLED_KEY = "cattymod:communityEnabled";
       const NAV_POSITION_KEY = "cattymod:navPos";
       const SAVE_FILE_TYPE_KEY = "cattymod:saveFileType";
+      const STAGE_SIZE_KEY = "cattymod:stageSize";
+      const DEFAULT_STAGE_SIZE = "640x360";
       const STUDIO_VIEW_KEY = "cattymod:studioview";
       const DEFAULT_STUDIO_VIEW = "51500179";
       /* ------------------------- Theme ------------------------- */
@@ -2371,7 +2382,7 @@
         updater(newTheme);
         localStorage.setItem(THEME_KEY, JSON.stringify(newTheme));
         applyTheme();
-        updateLucideLogo()
+        updateLucideLogo();
         applySettingsAccent();
         loadBlockStyle();
         loadAccent();
@@ -2666,6 +2677,114 @@
           setScratchElementsEnabled(scratchElementsToggle.checked);
         });
       }
+      /* ------------------------- Stage Size (PLAYER) ------------------------- */
+      const stageSizeWidthInput = document.getElementById("stage-size-width");
+      const stageSizeHeightInput = document.getElementById("stage-size-height");
+      const stageSizeResetBtn = document.getElementById("stage-size-reset-btn");
+      const stageSizePresets = document.querySelectorAll(".stage-size-preset");
+
+      function parseStageSize(raw) {
+        if (typeof raw !== "string") return null;
+        const match = raw.trim().toLowerCase().match(/^(\d{1,5})\s*[x×*]\s*(\d{1,5})$/);
+        if (!match) return null;
+        const width = parseInt(match[1], 10);
+        const height = parseInt(match[2], 10);
+        if (width < 1 || height < 1) return null;
+        return {
+          width,
+          height,
+          formatted: `${width}x${height}`
+        };
+      }
+
+      function getStageSize() {
+        const saved = localStorage.getItem(STAGE_SIZE_KEY);
+        return parseStageSize(saved)?.formatted || DEFAULT_STAGE_SIZE;
+      }
+
+      function syncStageSizeInputs(formattedSize) {
+        const parsed = parseStageSize(formattedSize) || parseStageSize(DEFAULT_STAGE_SIZE);
+        if (stageSizeWidthInput) {
+          stageSizeWidthInput.setCustomValidity("");
+          stageSizeWidthInput.value = String(parsed.width);
+        }
+        if (stageSizeHeightInput) {
+          stageSizeHeightInput.setCustomValidity("");
+          stageSizeHeightInput.value = String(parsed.height);
+        }
+      }
+
+      function updateStageSizeState() {
+        const current = getStageSize();
+        const isDefault = current === DEFAULT_STAGE_SIZE;
+        if (stageSizeResetBtn) {
+          stageSizeResetBtn.disabled = isDefault;
+          stageSizeResetBtn.style.opacity = isDefault ? "0.5" : "1";
+          stageSizeResetBtn.style.cursor = isDefault ? "not-allowed" : "pointer";
+        }
+        stageSizePresets.forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.size === current);
+        });
+      }
+
+      function setStageSizeFromString(rawValue) {
+        const parsed = parseStageSize(rawValue);
+        if (!parsed) return;
+        localStorage.setItem(STAGE_SIZE_KEY, parsed.formatted);
+        syncStageSizeInputs(parsed.formatted);
+        updateStageSizeState();
+      }
+
+      function saveStageSizeFromInputs() {
+        const width = parseInt(stageSizeWidthInput?.value || "", 10);
+        const height = parseInt(stageSizeHeightInput?.value || "", 10);
+        const valid = Number.isInteger(width) && width >= 1 && Number.isInteger(height) && height >= 1;
+        if (!valid) {
+          const target = !Number.isInteger(width) || width < 1 ? stageSizeWidthInput : stageSizeHeightInput;
+          if (target) {
+            target.setCustomValidity("Enter a positive whole number.");
+            target.reportValidity();
+          }
+          return;
+        }
+        if (stageSizeWidthInput) stageSizeWidthInput.setCustomValidity("");
+        if (stageSizeHeightInput) stageSizeHeightInput.setCustomValidity("");
+        const formatted = `${width}x${height}`;
+        localStorage.setItem(STAGE_SIZE_KEY, formatted);
+        syncStageSizeInputs(formatted);
+        updateStageSizeState();
+      }
+
+      function loadStageSize() {
+        const current = getStageSize();
+        if (!localStorage.getItem(STAGE_SIZE_KEY)) {
+          localStorage.setItem(STAGE_SIZE_KEY, DEFAULT_STAGE_SIZE);
+        }
+        syncStageSizeInputs(current);
+        updateStageSizeState();
+      }
+      [stageSizeWidthInput, stageSizeHeightInput].forEach(input => {
+        if (!input) return;
+        input.addEventListener("change", saveStageSizeFromInputs);
+        input.addEventListener("keydown", event => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            saveStageSizeFromInputs();
+            input.blur();
+          }
+        });
+      });
+      if (stageSizeResetBtn) {
+        stageSizeResetBtn.addEventListener("click", () => {
+          localStorage.setItem(STAGE_SIZE_KEY, DEFAULT_STAGE_SIZE);
+          loadStageSize();
+        });
+      }
+      stageSizePresets.forEach(btn => {
+        btn.addEventListener("click", () => {
+          setStageSizeFromString(btn.dataset.size);
+        });
+      });
       /* ------------------------- Studio View (PLAYER) ------------------------- */
       const studioViewInput = document.getElementById("studio-view-input");
       const studioViewResetBtn = document.getElementById("studio-view-reset-btn");
@@ -2814,12 +2933,6 @@
         customFileTypeOptions.classList.toggle("collapsed", projectFileTypeSelect.value !== "custom");
       }
 
-      function getPreferredProjectFileType() {
-        const saved = localStorage.getItem(SAVE_FILE_TYPE_KEY);
-        if (!saved) return "cmp";
-        return VALID_PROJECT_FILE_TYPES.includes(saved) ? saved : "custom";
-      }
-
       function loadPreferredProjectFileType() {
         if (!projectFileTypeSelect) return;
         const saved = localStorage.getItem(SAVE_FILE_TYPE_KEY) || "cmp";
@@ -2909,15 +3022,6 @@
           setBulkCostumesEnabled(bulkCostumesToggle.checked);
         });
       }
-      /* ------------------------- CattyMod Style ------------------------- */
-      function openAutosetRecommendedSettingsEditor() {
-        editingCustomMod = null;
-        customModName.value = "CattyMod Style";
-        customModCode.value = `javascript:(()=>{const waitFor=(fn,timeout=5000)=>new Promise((resolve,reject)=>{const start=Date.now();const observer=new MutationObserver(()=>{const result=fn();if(result){observer.disconnect();resolve(result)}else if(Date.now()-start>timeout){observer.disconnect();reject()}});observer.observe(document.body,{childList:true,subtree:true,attributes:true});const result=fn();if(result){observer.disconnect();resolve(result)}setTimeout(()=>{observer.disconnect();reject()},timeout)});const run=async()=>{const edit=await waitFor(()=>[...document.querySelectorAll('span')].find(e=>e.textContent.trim()==='Edit'));(edit.closest('button,[role="button"]')||edit).click();const advanced=await waitFor(()=>[...document.querySelectorAll('li')].find(e=>e.textContent.trim()==='Advanced Settings'));advanced.click();const dialog=await waitFor(()=>document.querySelector('[role="dialog"][aria-label="Advanced Settings"]'));const size=dialog.querySelector('div')&&[...dialog.querySelectorAll('div')].find(e=>e.textContent.includes('Custom Stage Size:')&&e.querySelectorAll('input[type="number"]').length===2);if(!size)throw Error('Stage size inputs not found');const inputs=size.querySelectorAll('input[type="number"]');const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;[640,360].forEach((v,i)=>{const input=inputs[i];input.focus();setter.call(input,String(v));input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true}));input.dispatchEvent(new KeyboardEvent('keyup',{key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true}));});const fencing=[...dialog.querySelectorAll('label')].find(e=>e.textContent.trim()==='Remove Fencing');if(!fencing)throw Error('Remove Fencing not found');const checkbox=fencing.querySelector('input[type="checkbox"]');if(!checkbox.checked)checkbox.click();const overlay=dialog.closest('.ReactModal__Overlay');if(!overlay)throw Error('Overlay not found');overlay.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));overlay.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));overlay.click();};run().catch(e=>alert('Bookmarklet: '+e.message));})();`;
-        showPage("mods");
-        openModsView("editor");
-        customModName.focus();
-      }
       /* ------------------------- Custom Default Project ------------------------- */
       const customProjectToggle = document.getElementById("custom-project-toggle");
       const customProjectOptions = document.getElementById("custom-project-options");
@@ -2966,7 +3070,7 @@
           }
         });
       }
-      document.querySelectorAll(".preset-btn").forEach(button => {
+      document.querySelectorAll(".preset-btn:not(.stage-size-preset)").forEach(button => {
         button.addEventListener("click", () => {
           const id = button.dataset.id;
           if (customProjectId) {
@@ -3055,7 +3159,6 @@
       }
       /* ------------------------- Mods ------------------------- */
       const BOOKMARKLET_LIST_KEY = "cattymod:bookmarklet";
-      let currentModsView = "packs";
       let editingCustomMod = null;
       const modsHeading = document.getElementById("mods-heading");
       const modsDescription = document.getElementById("mods-description");
@@ -3068,7 +3171,7 @@
       const customModName = document.getElementById("custom-mod-name");
       const customModCode = document.getElementById("custom-mod-code");
       const customModList = document.getElementById("custom-mod-list");
-      /* Get bookmarklet names */
+
       function getCustomModNames() {
         try {
           const names = JSON.parse(localStorage.getItem(BOOKMARKLET_LIST_KEY) || "[]");
@@ -3077,7 +3180,7 @@
           return [];
         }
       }
-      /* Convert names into safe storage keys */
+
       function getCustomModKey(name) {
         const slug = name.trim().replace(/[^a-zA-Z0-9]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
         if (!slug) {
@@ -3085,12 +3188,11 @@
         }
         return `cattymod:bookmarklet:${slug}`;
       }
-      /* Navigate between Mod Pack pages */
+
       function openModsView(view, updateHash = true) {
         if (!Object.hasOwn(modsViews, view)) {
           view = "packs";
         }
-        currentModsView = view;
         Object.entries(modsViews).forEach(([name, element]) => {
           element.hidden = name !== view;
         });
@@ -3125,14 +3227,14 @@
         applySettingsAccent();
         lucide.createIcons();
       }
-      /* Open the correct editor URL */
+
       function updateModEditorHash() {
         history.replaceState(null, "", "#mods-editor");
         if (modsHeading) {
           modsHeading.textContent = "JavaScript Code Editor";
         }
       }
-      /* Create a new mod */
+
       function createCustomMod() {
         editingCustomMod = null;
         customModName.value = "";
@@ -3140,7 +3242,7 @@
         openModsView("editor");
         customModName.focus();
       }
-      /* Edit an existing mod */
+
       function editCustomMod(name) {
         const code = localStorage.getItem(getCustomModKey(name));
         if (code === null) {
@@ -3153,7 +3255,7 @@
         customModCode.value = code;
         openModsView("editor");
       }
-      /* Save a custom mod */
+
       function saveCustomMod() {
         const name = customModName.value.trim();
         const code = customModCode.value.trim();
@@ -3180,7 +3282,6 @@
           alert("Another mod already uses this storage key. Please choose a different name.");
           return;
         }
-        // Remove the old entry when a mod is renamed.
         if (editingCustomMod && editingCustomMod !== name) {
           localStorage.removeItem(getCustomModKey(editingCustomMod));
           const oldIndex = names.indexOf(editingCustomMod);
@@ -3188,9 +3289,7 @@
             names.splice(oldIndex, 1);
           }
         }
-        // Save the code under its individual storage key.
         localStorage.setItem(newKey, code);
-        // Add the name to the bookmarklet list if necessary.
         if (!names.includes(name)) {
           names.push(name);
         }
@@ -3199,7 +3298,7 @@
         alert("Your custom mod has been saved!");
         openModsView("custom");
       }
-      /* Delete a custom mod */
+
       function deleteCustomMod(name) {
         if (!confirm(`Are you sure you want to delete "${name}"?`)) {
           return;
@@ -3211,52 +3310,7 @@
         localStorage.setItem(BOOKMARKLET_LIST_KEY, JSON.stringify(updatedNames));
         renderCustomMods();
       }
-      /* Run a custom mod */
-      function runCustomMod(name) {
-        const code = localStorage.getItem(getCustomModKey(name));
-        if (code === null) {
-          alert("This mod could not be found.");
-          return;
-        }
-        if (!confirm(`Run "${name}"?\n\nOnly run custom mods from sources you trust.`)) {
-          return;
-        }
-        executeCustomMod(code, name);
-      }
-      /* Execute JavaScript or bookmarklet code */
-      function executeCustomMod(code, name) {
-        try {
-          let source = code.trim();
-          // Remove the bookmarklet protocol if present.
-          if (source.toLowerCase().startsWith("javascript:")) {
-            source = source.slice("javascript:".length);
-            try {
-              source = decodeURIComponent(source);
-            } catch {
-              // Keep the original source if decoding fails.
-            }
-          }
-          // Run in the current page context.
-          const execute = new Function(source);
-          execute.call(window);
-        } catch (error) {
-          console.error(`Error running custom mod "${name}":`, error);
-          alert(`Could not run "${name}".\n\n${error.message}`);
-        }
-      }
-      /* Run code directly from the editor */
-      function runCustomModFromEditor() {
-        const code = customModCode.value.trim();
-        if (!code) {
-          alert("Please enter some code first.");
-          return;
-        }
-        if (!confirm("Run this code?\n\nOnly run code from sources you trust.")) {
-          return;
-        }
-        executeCustomMod(code, customModName.value.trim() || "Unsaved Mod");
-      }
-      /* Render the custom mod list */
+
       function renderCustomMods() {
         if (!customModList) return;
         const names = getCustomModNames();
@@ -3391,13 +3445,7 @@
 
       function loadPageFromHash() {
         const hash = window.location.hash.slice(1).toLowerCase();
-        // Handle Mods navigation.
-        if (hash === "mods") {
-          showPage("mods", false);
-          openModsView("packs", false);
-          return;
-        }
-        if (hash === "mods-packs") {
+        if (hash === "mods" || hash === "mods-packs") {
           showPage("mods", false);
           openModsView("packs", false);
           return;
@@ -3473,6 +3521,9 @@
         }
         if (event.key === SCRATCH_REMOVE_KEY || event.key === null) {
           loadScratchElements();
+        }
+        if (event.key === STAGE_SIZE_KEY || event.key === null) {
+          loadStageSize();
         }
         if (event.key === STUDIO_VIEW_KEY || event.key === null) {
           loadStudioView();
@@ -3630,6 +3681,7 @@
       loadNavPosition();
       loadPageFromHash();
       loadScratchElements();
+      loadStageSize();
       loadStudioView();
       loadHtmlFilePicker();
       renderCustomMods();
