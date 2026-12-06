@@ -118,41 +118,48 @@ class LibraryComponent extends React.Component {
         }
     }
 
-    handleSelect (id) {
-        const bulkEnabled = localStorage.getItem('cattymod:bulkCostumes') !== 'false';
 
-        this.props.onItemSelected(this.getFilteredData()[id]);
+handleSelect (id) {
+    const bulkEnabled = localStorage.getItem('cattymod:bulkCostumes') !== 'false';
+    const selectedItem = this.getFilteredData()[id];
 
-        if (!bulkEnabled) {
-            this.handleClose();
-            return;
-        }
+    this.props.onItemSelected(selectedItem);
 
-        if (this.toastTimeout) {
-            clearTimeout(this.toastTimeout);
-        }
+    // Never show "Added!" for custom_extension
+    if (selectedItem.extensionId === 'custom_extension') {
+        return;
+    }
 
-        this.setState(oldState => ({
-            showAddedToast: true,
-            isToastClosing: false,
-            toastKey: oldState.toastKey + 1
-        }));
+    if (!bulkEnabled) {
+        this.handleClose();
+        return;
+    }
+
+    if (this.toastTimeout) {
+        clearTimeout(this.toastTimeout);
+    }
+
+    this.setState(oldState => ({
+        showAddedToast: true,
+        isToastClosing: false,
+        toastKey: oldState.toastKey + 1
+    }));
+
+    this.toastTimeout = setTimeout(() => {
+        this.setState({
+            isToastClosing: true
+        });
 
         this.toastTimeout = setTimeout(() => {
             this.setState({
-                isToastClosing: true
+                showAddedToast: false,
+                isToastClosing: false
             });
 
-            this.toastTimeout = setTimeout(() => {
-                this.setState({
-                    showAddedToast: false,
-                    isToastClosing: false
-                });
-
-                this.toastTimeout = null;
-            }, 250);
-        }, 2500);
-    }
+            this.toastTimeout = null;
+        }, 250);
+    }, 2500);
+}
 
     readFavoritesFromStorage () {
         let data;
