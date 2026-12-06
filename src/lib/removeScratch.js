@@ -1,4 +1,5 @@
 export function removeScratch() {
+  const studioId = localStorage.getItem('cattymod:studioview') || '51500179';
   const clean = () => {
     document.querySelectorAll('*').forEach((el) => {
       if (!el.isConnected) return;
@@ -22,9 +23,9 @@ export function removeScratch() {
       }
     });
 
-    // Remove the Scratch studio link
+    // Remove the Scratch studio link using the selected studio ID
     document.querySelectorAll(
-      'a[target="_blank"][rel="noopener noreferrer"][href="https://scratch.mit.edu/studios/51500179/"]'
+      `a[target="_blank"][rel="noopener noreferrer"][href="https://scratch.mit.edu/studios/${studioId}/"]`
     ).forEach((el) => el.remove());
 
     // Remove Idea Generator
