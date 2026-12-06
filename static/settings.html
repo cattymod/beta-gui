@@ -439,6 +439,28 @@
         width: 100%;
       }
 
+      .stage-size-dimensions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .stage-size-dim-input {
+        min-width: 0;
+        text-align: center;
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+
+      .stage-size-separator {
+        color: var(--muted);
+        font-weight: 600;
+        user-select: none;
+        flex-shrink: 0;
+      }
+
       /* Buttons */
       .primary-button {
         border: 0;
@@ -1841,7 +1863,11 @@
                   </div>
                   <div class="stage-size-controls">
                     <div class="stage-size-input-row">
-                      <input id="stage-size-input" class="text-input" type="text" placeholder="640x360" autocomplete="off" spellcheck="false" aria-label="Stage Size">
+                      <div class="stage-size-dimensions">
+                        <input id="stage-size-width" class="text-input stage-size-dim-input" type="number" min="1" max="99999" placeholder="640" inputmode="numeric" autocomplete="off" aria-label="Stage Width">
+                        <span class="stage-size-separator" aria-hidden="true">×</span>
+                        <input id="stage-size-height" class="text-input stage-size-dim-input" type="number" min="1" max="99999" placeholder="360" inputmode="numeric" autocomplete="off" aria-label="Stage Height">
+                      </div>
                       <button type="button" class="mods-small-button" id="stage-size-reset-btn" style="padding: 11px 12px; font-size: 13px; flex-shrink: 0;">
                         <i data-lucide="rotate-ccw"></i>
                         <span>Reset</span>
@@ -2652,24 +2678,40 @@
         });
       }
       /* ------------------------- Stage Size (PLAYER) ------------------------- */
-      const stageSizeInput = document.getElementById("stage-size-input");
+      const stageSizeWidthInput = document.getElementById("stage-size-width");
+      const stageSizeHeightInput = document.getElementById("stage-size-height");
       const stageSizeResetBtn = document.getElementById("stage-size-reset-btn");
       const stageSizePresets = document.querySelectorAll(".stage-size-preset");
 
-      function normalizeStageSize(raw) {
+      function parseStageSize(raw) {
         if (typeof raw !== "string") return null;
         const match = raw.trim().toLowerCase().match(/^(\d{1,5})\s*[x×*]\s*(\d{1,5})$/);
         if (!match) return null;
         const width = parseInt(match[1], 10);
         const height = parseInt(match[2], 10);
         if (width < 1 || height < 1) return null;
-        return `${width}x${height}`;
+        return {
+          width,
+          height,
+          formatted: `${width}x${height}`
+        };
       }
 
       function getStageSize() {
         const saved = localStorage.getItem(STAGE_SIZE_KEY);
-        if (!saved) return DEFAULT_STAGE_SIZE;
-        return normalizeStageSize(saved) || DEFAULT_STAGE_SIZE;
+        return parseStageSize(saved)?.formatted || DEFAULT_STAGE_SIZE;
+      }
+
+      function syncStageSizeInputs(formattedSize) {
+        const parsed = parseStageSize(formattedSize) || parseStageSize(DEFAULT_STAGE_SIZE);
+        if (stageSizeWidthInput) {
+          stageSizeWidthInput.setCustomValidity("");
+          stageSizeWidthInput.value = String(parsed.width);
+        }
+        if (stageSizeHeightInput) {
+          stageSizeHeightInput.setCustomValidity("");
+          stageSizeHeightInput.value = String(parsed.height);
+        }
       }
 
       function updateStageSizeState() {
@@ -2685,24 +2727,31 @@
         });
       }
 
-      function setStageSize(rawValue) {
-        const normalized = normalizeStageSize(rawValue);
-        if (!normalized) {
-          if (stageSizeInput) {
-            stageSizeInput.setCustomValidity("Enter dimensions as width×height, e.g. 640x360 or 480x360.");
-            stageSizeInput.reportValidity();
+      function setStageSizeFromString(rawValue) {
+        const parsed = parseStageSize(rawValue);
+        if (!parsed) return;
+        localStorage.setItem(STAGE_SIZE_KEY, parsed.formatted);
+        syncStageSizeInputs(parsed.formatted);
+        updateStageSizeState();
+      }
+
+      function saveStageSizeFromInputs() {
+        const width = parseInt(stageSizeWidthInput?.value || "", 10);
+        const height = parseInt(stageSizeHeightInput?.value || "", 10);
+        const valid = Number.isInteger(width) && width >= 1 && Number.isInteger(height) && height >= 1;
+        if (!valid) {
+          const target = !Number.isInteger(width) || width < 1 ? stageSizeWidthInput : stageSizeHeightInput;
+          if (target) {
+            target.setCustomValidity("Enter a positive whole number.");
+            target.reportValidity();
           }
           return;
         }
-        if (stageSizeInput) {
-          stageSizeInput.setCustomValidity("");
-          stageSizeInput.value = normalized;
-        }
-        if (normalized === DEFAULT_STAGE_SIZE) {
-          localStorage.setItem(STAGE_SIZE_KEY, DEFAULT_STAGE_SIZE);
-        } else {
-          localStorage.setItem(STAGE_SIZE_KEY, normalized);
-        }
+        if (stageSizeWidthInput) stageSizeWidthInput.setCustomValidity("");
+        if (stageSizeHeightInput) stageSizeHeightInput.setCustomValidity("");
+        const formatted = `${width}x${height}`;
+        localStorage.setItem(STAGE_SIZE_KEY, formatted);
+        syncStageSizeInputs(formatted);
         updateStageSizeState();
       }
 
@@ -2711,36 +2760,29 @@
         if (!localStorage.getItem(STAGE_SIZE_KEY)) {
           localStorage.setItem(STAGE_SIZE_KEY, DEFAULT_STAGE_SIZE);
         }
-        if (stageSizeInput) {
-          stageSizeInput.setCustomValidity("");
-          stageSizeInput.value = current;
-        }
+        syncStageSizeInputs(current);
         updateStageSizeState();
       }
-
-      if (stageSizeInput) {
-        stageSizeInput.addEventListener("change", () => {
-          setStageSize(stageSizeInput.value);
-        });
-        stageSizeInput.addEventListener("keydown", event => {
+      [stageSizeWidthInput, stageSizeHeightInput].forEach(input => {
+        if (!input) return;
+        input.addEventListener("change", saveStageSizeFromInputs);
+        input.addEventListener("keydown", event => {
           if (event.key === "Enter") {
             event.preventDefault();
-            setStageSize(stageSizeInput.value);
-            stageSizeInput.blur();
+            saveStageSizeFromInputs();
+            input.blur();
           }
         });
-      }
-
+      });
       if (stageSizeResetBtn) {
         stageSizeResetBtn.addEventListener("click", () => {
           localStorage.setItem(STAGE_SIZE_KEY, DEFAULT_STAGE_SIZE);
           loadStageSize();
         });
       }
-
       stageSizePresets.forEach(btn => {
         btn.addEventListener("click", () => {
-          setStageSize(btn.dataset.size);
+          setStageSizeFromString(btn.dataset.size);
         });
       });
       /* ------------------------- Studio View (PLAYER) ------------------------- */
