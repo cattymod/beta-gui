@@ -418,8 +418,8 @@ showTourIfNeeded () {
             ' Try it out by inputting a project ID or URL above or choosing a featured project below.'}
     </p>
 </div><div className={styles.section}>
-                                <FeaturedProjects studio="51500179" />
-                            </div>
+<FeaturedProjects studio={localStorage.getItem("cattymod:studioview") || "51500179"} />
+</div>
                         </React.Fragment>
                     ) : null}
                 </div>
