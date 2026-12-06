@@ -1,11 +1,24 @@
 const SET_CUSTOM_STAGE_SIZE = 'tw/custom-stage-size/SET';
 
-const defaultStageSize = {
-    width: 640,
-    height: 360
-};
+const getStoredStageSize = () => {
+    if (typeof localStorage === 'undefined') {
+        return null;
+    }
 
-const parseDimensions = (widthText, heightText) => {
+    const storedSize = localStorage.getItem('cattymod:stageSize');
+
+    if (!storedSize) {
+        return null;
+    }
+
+    const match = storedSize.match(/^(\d+)x(\d+)$/);
+
+    if (!match) {
+        return null;
+    }
+
+    const [, widthText, heightText] = match;
+
     const width = Math.max(0, Math.min(4096, Number(widthText)));
     const height = Math.max(0, Math.min(4096, Number(heightText)));
 
@@ -13,10 +26,12 @@ const parseDimensions = (widthText, heightText) => {
         return null;
     }
 
-    return {
-        width,
-        height
-    };
+    return {width, height};
+};
+
+const defaultStageSize = getStoredStageSize() || {
+    width: 640,
+    height: 360
 };
 
 const getDimensions = () => {
@@ -46,41 +61,17 @@ const getDimensions = () => {
         return null;
     }
 
-    return parseDimensions(widthText, heightText);
+    const width = Math.max(0, Math.min(4096, Number(widthText)));
+    const height = Math.max(0, Math.min(4096, Number(heightText)));
+
+    return {width, height};
 };
 
-const getStoredStageSize = () => {
-    if (typeof localStorage === 'undefined') {
-        return defaultStageSize;
-    }
+const initialState = getDimensions() || defaultStageSize;
 
-    const storedSize = localStorage.getItem('cattymod:stageSize');
-
-    if (!storedSize) {
-        return defaultStageSize;
-    }
-
-    const match = storedSize.match(/^(\d+)x(\d+)$/);
-
-    if (!match) {
-        return defaultStageSize;
-    }
-
-    const [, widthText, heightText] = match;
-
-    return parseDimensions(widthText, heightText) || defaultStageSize;
-};
-
-// The stored stage size becomes the default if valid.
-const defaultStageSizeWithStorage = getStoredStageSize();
-
-// URL dimensions override the stored default.
-const initialState = getDimensions() || defaultStageSizeWithStorage;
-
-// Check whether dimensions match the default stage size.
 const isDefaultStageSize = (width, height) => (
-    width === defaultStageSizeWithStorage.width &&
-    height === defaultStageSizeWithStorage.height
+    width === defaultStageSize.width &&
+    height === defaultStageSize.height
 );
 
 const reducer = function (state, action) {
@@ -109,7 +100,6 @@ export {
     reducer as default,
     initialState as customStageSizeInitialState,
     defaultStageSize,
-    defaultStageSizeWithStorage,
     setCustomStageSize,
     isDefaultStageSize
 };
