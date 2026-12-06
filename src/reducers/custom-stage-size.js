@@ -31,11 +31,34 @@ const getDimensions = () => {
 };
 
 const defaultStageSize = {
-    width: 480,
+    width: 640,
     height: 360
 };
 
-const initialState = getDimensions() || defaultStageSize;
+const getStoredStageSize = () => {
+    if (typeof localStorage === 'undefined') {
+        return defaultStageSize;
+    }
+
+    const storedSize = localStorage.getItem('cattymod:stageSize');
+    if (!storedSize) {
+        return defaultStageSize;
+    }
+
+    const match = storedSize.match(/^(\d+)x(\d+)$/);
+    if (!match) {
+        return defaultStageSize;
+    }
+
+    const [, widthText, heightText] = match;
+
+    return {
+        width: Math.max(0, Math.min(4096, +widthText)),
+        height: Math.max(0, Math.min(4096, +heightText))
+    };
+};
+
+const initialState = getDimensions() || getStoredStageSize();
 
 const reducer = function (state, action) {
     if (typeof state === 'undefined') state = initialState;
