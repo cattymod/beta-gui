@@ -160,7 +160,7 @@ function startOnboarding() {
 <p class="body">Which layout would you like CattyMod to use? Pick whichever feels right. You can always change your mind later!</p>
 <div class="choices">
 <button class="choice ${selected === 'TurboWarp Style' ? 'selected' : ''}" data-layout="TurboWarp Style"><span class="symbol">⚡</span><strong>TurboWarp Style</strong><small>A familiar, classic TurboWarp-inspired experience.</small></button>
-<button class="choice ${selected === 'Unsandboxed Style' ? 'selected' : ''}" data-layout="Unsandboxed Style"><span class="symbol">🚀</span><strong>Unsandboxed Style</strong><small>Make the editor look more fresh and neatly designed.</small></button>
+<button class="choice ${selected === 'CattyMod Style' ? 'selected' : ''}" data-layout="CattyMod Style"><span class="symbol">🚀</span><strong>CattyMod Style</strong><small>Make the editor look more fresh and neatly designed.</small></button>
 </div>
 <button class="next" id="cm-finish" style="width:100%" ${selected ? '' : 'disabled'}>Finish Setup ✓</button>`;
 
@@ -188,14 +188,14 @@ function startOnboarding() {
 
             content.querySelector('#cm-done').onclick = () => {
                 try {
-                    if (selected === 'Unsandboxed Style') {
+                    if (selected === 'CattyMod Style') {
                         localStorage.setItem(
                             'cattymod:bookmarklet',
-                            JSON.stringify(['Unsandboxed Style'])
+                            JSON.stringify(['CattyMod Style'])
                         );
 
                         localStorage.setItem(
-                            'cattymod:bookmarklet:Unsandboxed-Style',
+                            'cattymod:bookmarklet:CattyMod-Style',
                             AUTOSET
                         );
                     }
