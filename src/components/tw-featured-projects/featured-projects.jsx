@@ -71,7 +71,7 @@ class FeaturedProjects extends React.Component {
                         >
                             <div className={styles.openerContent}>
                                 <FormattedMessage
-                                    defaultMessage="Click to view featured projects."
+                                    defaultMessage="Click to Explore Projects!"
                                     description="Text to view featured projects"
                                     id="tw.viewFeaturedProjects"
                                 />
