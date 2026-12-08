@@ -58,7 +58,7 @@ jobs:
         run: npm run build
         env:
           NODE_ENV: production
-          ROUTING_STYLE: ${{ github.repository == 'cattymod/scratch-gui' && 'wildcard' || 'hash' }}
+          ROUTING_STYLE: hash
 
       - name: Replace green flag assets (post-build patch)
         run: |
