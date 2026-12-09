@@ -1851,6 +1851,16 @@
                     <span class="slider"></span>
                   </label>
                 </div>
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-title">Code Mode Switcher</div>
+                    <div class="setting-description"> Adds a Code Mode Switcher to the Editor next to the "Audio" tab, including Stacked Blocks, Horizontal Blocks, and other block layout modes. </div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="code-mode-switch-toggle" aria-label="Enable Code Mode Switcher">
+                    <span class="slider"></span>
+                  </label>
+                </div>
               </div>
             </div>
             <div class="section">
@@ -2311,6 +2321,7 @@
       const LOGO_VISIBLE_KEY = "cattymod:logoVisible";
       const PIP_ENABLED_KEY = "cattymod:pipEnabled";
       const HTML_FILE_PICKER_KEY = "cattymod:htmlpicker";
+      const CODE_MODE_SWITCH_KEY = "cattymod:codeModeSwitch";
       // Keep the original storage key for backwards compatibility.
       const MODS_SHOW_KEY = "cattymod:addonsShow";
       const ADVANCED_SHOW_KEY = "cattymod:advancedShow";
@@ -3001,6 +3012,27 @@
           setHtmlFilePickerEnabled(htmlFilePickerToggle.checked);
         });
       }
+      /* ------------------------- Code Mode Switcher ------------------------- */
+      const codeModeSwitchToggle = document.getElementById("code-mode-switch-toggle");
+
+      function getCodeModeSwitchEnabled() {
+        return localStorage.getItem(CODE_MODE_SWITCH_KEY) !== "false";
+      }
+
+      function loadCodeModeSwitch() {
+        if (!codeModeSwitchToggle) return;
+        codeModeSwitchToggle.checked = getCodeModeSwitchEnabled();
+      }
+
+      function setCodeModeSwitchEnabled(enabled) {
+        localStorage.setItem(CODE_MODE_SWITCH_KEY, enabled ? "true" : "false");
+        loadCodeModeSwitch();
+      }
+      if (codeModeSwitchToggle) {
+        codeModeSwitchToggle.addEventListener("change", () => {
+          setCodeModeSwitchEnabled(codeModeSwitchToggle.checked);
+        });
+      }
       /* ------------------------- Bulk Selecting ------------------------- */
       const bulkCostumesToggle = document.getElementById("bulk-costumes-toggle");
 
@@ -3531,6 +3563,9 @@
         if (event.key === HTML_FILE_PICKER_KEY || event.key === null) {
           loadHtmlFilePicker();
         }
+        if (event.key === CODE_MODE_SWITCH_KEY || event.key === null) {
+          loadCodeModeSwitch();
+        }
         if (event.key === TRAMPOLINE_SERVER_KEY || event.key === null) {
           loadTrampolineServer();
         }
@@ -3684,6 +3719,7 @@
       loadStageSize();
       loadStudioView();
       loadHtmlFilePicker();
+      loadCodeModeSwitch();
       renderCustomMods();
       loadTrampolineServer();
       updateLucideLogo();
