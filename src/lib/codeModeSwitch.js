@@ -155,6 +155,11 @@ function install() {
 export function initCodeModeSwitch() {
   destroyCodeModeSwitch();
 
+  // Do not initialize if the setting is disabled.
+  if (localStorage.getItem("cattymod:codeModeSwitch") === "false") {
+    return;
+  }
+
   styleElement = document.createElement("style");
   styleElement.id = `${ID}-style`;
   styleElement.textContent = CSS;
