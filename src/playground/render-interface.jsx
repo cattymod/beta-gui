@@ -48,6 +48,7 @@ import {initMenuAnimations} from '../lib/menuAnimations.js';
 import {removeScratch} from '../lib/removeScratch.js';
 import {startTour} from '../lib/tour.js';
 import {startAllMods} from '../lib/modRuntime.js';
+import {initCodeModeSwitch, destroyCodeModeSwitch} from '../lib/codeModeSwitch.js';
 
 import styles from './interface.css';
 
@@ -260,8 +261,11 @@ class Interface extends React.Component {
         super(props);
         this.handleUpdateProjectTitle = this.handleUpdateProjectTitle.bind(this);
     }
-    componentDidMount () {
+componentDidMount () {
     this.cleanupMenuAnimations = initMenuAnimations();
+
+    // Initialize the code mode switcher.
+    initCodeModeSwitch();
 
     // Automatically start custom mods outside embeds.
     if (
@@ -300,7 +304,7 @@ showTourIfNeeded () {
     }
 }
     
-    componentWillUnmount () {
+componentWillUnmount () {
     if (this.cleanupMenuAnimations) {
         this.cleanupMenuAnimations();
     }
@@ -308,6 +312,9 @@ showTourIfNeeded () {
     if (this.cleanupScratchRemoval) {
         this.cleanupScratchRemoval();
     }
+
+    // Remove the code mode switcher and its observers.
+    destroyCodeModeSwitch();
 }
     handleUpdateProjectTitle (title, isDefault) {
         if (isDefault || !title) {
