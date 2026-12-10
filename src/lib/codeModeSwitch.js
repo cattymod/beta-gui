@@ -132,20 +132,44 @@ function install() {
           alt=""
         >
       </button>
+
+      <button
+        type="button"
+        title="Text Coding"
+        aria-label="Text Coding"
+        aria-pressed="false"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg"
+          width="24" height="24" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-code-xml preview-icon">
+          <path d="m18 16 4-4-4-4"/>
+          <path d="m6 8-4 4 4 4"/>
+          <path d="m14.5 4-5 16"/>
+        </svg>
+      </button>
     `;
 
-    const [stack, horizontal] = switcher.children;
+    const [stack, horizontal, textCoding] = switcher.children;
 
     stack.addEventListener("click", () => {
       stack.classList.add("active");
       horizontal.classList.remove("active");
+      textCoding.classList.remove("active");
 
       stack.setAttribute("aria-pressed", "true");
       horizontal.setAttribute("aria-pressed", "false");
+      textCoding.setAttribute("aria-pressed", "false");
     });
 
     horizontal.addEventListener("click", () => {
       window.location.href = "https://jr.cattymod.app";
+    });
+
+    textCoding.addEventListener("click", () => {
+      window.location.href = "https://code.cattymod.app";
     });
 
     lastTab.after(switcher);
