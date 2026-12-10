@@ -109,9 +109,11 @@ const Credits = () => (
                 <p>
                     The Santa Hat for the December default project is from <a href="https://flaticon.com/">Flaticon</a>.
                 </p>
-                
                 <p>
-                    The "CattyMod Style" is inspired by <a href="https://alpha.unsandboxed.org/">Unsandboxed</a>.
+                    The CattyMod Style is inspired by <a href="https://alpha.unsandboxed.org/">Unsandboxed</a>.
+                </p>
+                <p>
+                    The CattyMod Code editor is based on <a href="https://katnip.org/">Katnip</a>.
                 </p>
             </section>
         )}
