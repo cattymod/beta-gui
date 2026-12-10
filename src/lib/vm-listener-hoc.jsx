@@ -340,8 +340,8 @@ const vmListenerHOC = function (WrappedComponent) {
         onInterpolationChanged: interpolation => dispatch(setInterpolationState(interpolation)),
         onCompilerOptionsChanged: options => dispatch(setCompilerOptionsState(options)),
         onPlatformMismatch: (platform, callback) => {
-            // Don't show the warning for TurboWarp projects
-            if (platform?.name === 'TurboWarp') {
+            // Don't show the warning for TurboWarp and Code projects
+            if (platform?.name === 'TurboWarp' || platform?.name === 'Katnip') {
                 if (callback) callback();
                 return;
         }
