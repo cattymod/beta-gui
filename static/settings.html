@@ -3521,7 +3521,12 @@
         localStorage.setItem(MODS_SHOW_KEY, "true");
         localStorage.setItem(ADVANCED_SHOW_KEY, "true");
         localStorage.setItem(LOGO_VISIBLE_KEY, "false");
-        localStorage.setItem(CUSTOM_PROJECT_KEY, preset === "turbowarp" ? "1051157469" : "1034321129");
+        localStorage.setItem(
+  CUSTOM_PROJECT_KEY,
+  preset === "turbowarp" ? "1051157469" :
+  preset === "snailide" ? "1254393692" :
+  "1034321129"
+);
         localStorage.setItem(NAV_POSITION_KEY, "Left");
         localStorage.setItem(STAGE_SIZE_KEY, "480x360");
         const presetTheme = {
