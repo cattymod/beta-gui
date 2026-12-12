@@ -1555,6 +1555,10 @@
             <i data-lucide="server"></i>
             <span class="nav-text">Servers</span>
           </button>
+          <button class="nav-button" data-page="presets">
+            <i data-lucide="layers"></i>
+            <span class="nav-text">Presets</span>
+          </button>
           <button class="nav-button" data-page="labs">
             <i data-lucide="flask-conical"></i>
             <span class="nav-text">Labs</span>
@@ -2187,6 +2191,29 @@
                   <label class="input-label" for="trampoline-custom-url"> Custom Server URL </label>
                   <input id="trampoline-custom-url" class="text-input" type="url" placeholder="https://example.com" autocomplete="url" spellcheck="false">
                   <div class="setting-description"> Enter the base URL of your Trampoline-compatible server. Do not include an API path. </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <!-- PRESETS -->
+          <section id="page-presets" class="page" style="display:none;">
+            <div class="page-header">
+              <h1>Presets</h1>
+              <p>Quickly switch between familiar editor configurations.</p>
+            </div>
+            <div class="section">
+              <div class="card">
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-title">Configuration Presets</div>
+                    <div class="setting-description">Applying a preset updates your saved settings immediately without reloading the page.</div>
+                  </div>
+                  <div class="preset-buttons" style="margin-top:0;">
+                    <button type="button" class="preset-btn" data-settings-preset="cattymod">CattyMod</button>
+                    <button type="button" class="preset-btn" data-settings-preset="turbowarp">TurboWarp</button>
+                    <button type="button" class="preset-btn" data-settings-preset="penguinmod">PenguinMod</button>
+                    <button type="button" class="preset-btn" data-settings-preset="mistwarp">MistWarp</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -3425,6 +3452,81 @@
           setNavPosition(navPositionSelect.value);
         });
       }
+      /* ------------------------- Labs / Presets ------------------------- */
+      function refreshSettingsAfterPreset() {
+        applyTheme();
+        applySettingsAccent();
+        loadBlockStyle();
+        loadAccent();
+        loadCustomProject();
+        loadBulkCostumes();
+        loadGoIcon();
+        loadMobileTouchControls();
+        loadVerticalTabs();
+        loadGptEnabled();
+        loadCommunityEnabled();
+        loadLogoVisible();
+        loadPipEnabled();
+        loadPreferredProjectFileType();
+        loadMenuOptionVisibility();
+        loadNavPosition();
+        loadScratchElements();
+        loadStageSize();
+        loadStudioView();
+        loadHtmlFilePicker();
+        loadCodeModeSwitch();
+        loadTrampolineServer();
+        updateLucideLogo();
+      }
+
+      function resetSettingsForPreset(accent = null) {
+        localStorage.clear();
+        // Explicitly persist both visibility flags as false for a clean reset.
+        localStorage.setItem(MODS_SHOW_KEY, "false");
+        localStorage.setItem(ADVANCED_SHOW_KEY, "false");
+        if (accent) {
+          const theme = {};
+          theme.accent = accent;
+          localStorage.setItem(THEME_KEY, JSON.stringify(theme));
+        }
+        refreshSettingsAfterPreset();
+      }
+
+      function applySettingsPreset(preset) {
+        if (preset === "cattymod") {
+          resetSettingsForPreset();
+          return;
+        }
+        if (preset === "mistwarp") {
+          resetSettingsForPreset("pink");
+          localStorage.setItem(CUSTOM_PROJECT_KEY, "1450642578");
+          localStorage.setItem(STAGE_SIZE_KEY, "480x360");
+          refreshSettingsAfterPreset();
+          return;
+        }
+        if (preset !== "turbowarp" && preset !== "penguinmod") return;
+
+        // Start from a clean configuration, then apply the selected mod's defaults.
+        localStorage.clear();
+        localStorage.setItem(MODS_SHOW_KEY, "true");
+        localStorage.setItem(ADVANCED_SHOW_KEY, "true");
+        localStorage.setItem(LOGO_VISIBLE_KEY, "false");
+        localStorage.setItem(CUSTOM_PROJECT_KEY, preset === "penguinmod" ? "1034321129" : "1051157469"); // PenguinMod default / Dango Cat
+        localStorage.setItem(NAV_POSITION_KEY, "Left");
+        localStorage.setItem(STAGE_SIZE_KEY, "480x360");
+        localStorage.setItem(THEME_KEY, JSON.stringify({ accent: preset === "turbowarp" ? "red" : "blue" }));
+        refreshSettingsAfterPreset();
+      }
+
+      document.querySelectorAll("[data-settings-preset]").forEach(button => {
+        button.addEventListener("click", () => {
+          applySettingsPreset(button.dataset.settingsPreset);
+          document.querySelectorAll("[data-settings-preset]").forEach(item => {
+            item.classList.toggle("active", item === button);
+          });
+        });
+      });
+
       /* ------------------------- Labs / Beta ------------------------- */
       const betaButton = document.getElementById("beta-button");
       const betaButtonText = document.getElementById("beta-button-text");
@@ -3454,7 +3556,7 @@
       /* ------------------------- Navigation ------------------------- */
       const navButtons = document.querySelectorAll(".nav-button[data-page]");
       const pages = document.querySelectorAll(".page");
-      const VALID_PAGES = ["general", "appearance", "projects", "navbar", "features", "mods", "servers", "labs", "about"];
+      const VALID_PAGES = ["general", "appearance", "projects", "navbar", "features", "mods", "servers", "presets", "labs", "about"];
 
       function showPage(pageName, updateHash = true) {
         if (!VALID_PAGES.includes(pageName)) {
