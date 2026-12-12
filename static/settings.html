@@ -2213,6 +2213,7 @@
                     <button type="button" class="preset-btn" data-settings-preset="turbowarp">TurboWarp</button>
                     <button type="button" class="preset-btn" data-settings-preset="penguinmod">PenguinMod</button>
                     <button type="button" class="preset-btn" data-settings-preset="mistwarp">MistWarp</button>
+                    <button type="button" class="preset-btn" data-settings-preset="snailide">Snail IDE</button>
                   </div>
                 </div>
               </div>
@@ -3509,20 +3510,27 @@
           resetSettingsForPreset("pink");
           localStorage.setItem(CUSTOM_PROJECT_KEY, "1450642578");
           localStorage.setItem(STAGE_SIZE_KEY, "480x360");
+          localStorage.setItem(GO_ICON_KEY, "greenflag");
           refreshSettingsAfterPreset();
           return;
         }
-        if (preset !== "turbowarp" && preset !== "penguinmod") return;
+        if (!["turbowarp", "penguinmod", "snailide"].includes(preset)) return;
 
         // Start from a clean configuration without changing protected user preferences.
         clearPresetSettingsExceptProtectedKeys();
         localStorage.setItem(MODS_SHOW_KEY, "true");
         localStorage.setItem(ADVANCED_SHOW_KEY, "true");
         localStorage.setItem(LOGO_VISIBLE_KEY, "false");
-        localStorage.setItem(CUSTOM_PROJECT_KEY, preset === "penguinmod" ? "1034321129" : "1051157469"); // PenguinMod default / Dango Cat
+        localStorage.setItem(CUSTOM_PROJECT_KEY, preset === "turbowarp" ? "1051157469" : "1034321129");
         localStorage.setItem(NAV_POSITION_KEY, "Left");
         localStorage.setItem(STAGE_SIZE_KEY, "480x360");
-        localStorage.setItem(THEME_KEY, JSON.stringify({ accent: preset === "turbowarp" ? "red" : "blue" }));
+        const presetTheme = {
+          turbowarp: { accent: "red", flag: "greenflag" },
+          penguinmod: { accent: "blue", flag: "blueflag" },
+          snailide: { accent: "purple", flag: "purpleflag" }
+        }[preset];
+        localStorage.setItem(THEME_KEY, JSON.stringify({ accent: presetTheme.accent }));
+        localStorage.setItem(GO_ICON_KEY, presetTheme.flag);
         refreshSettingsAfterPreset();
       }
 
