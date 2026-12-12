@@ -3510,6 +3510,7 @@
           resetSettingsForPreset("pink");
           localStorage.setItem(CUSTOM_PROJECT_KEY, "1450642578");
           localStorage.setItem(STAGE_SIZE_KEY, "480x360");
+          localStorage.setItem(STUDIO_VIEW_KEY, "50866201");
           localStorage.setItem(GO_ICON_KEY, "greenflag");
           refreshSettingsAfterPreset();
           return;
@@ -3529,6 +3530,10 @@
 );
         localStorage.setItem(NAV_POSITION_KEY, "Left");
         localStorage.setItem(STAGE_SIZE_KEY, "480x360");
+        localStorage.setItem(
+  STUDIO_VIEW_KEY,
+  preset === "turbowarp" ? "27205657" : DEFAULT_STUDIO_VIEW
+);
         const presetTheme = {
           turbowarp: { accent: "red", flag: "greenflag" },
           penguinmod: { accent: "blue", flag: "blueflag" },
