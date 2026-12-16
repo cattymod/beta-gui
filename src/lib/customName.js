@@ -11,7 +11,9 @@ const skip = [
     'script',
     'style',
     '[class^="sprite-selector-item_sprite-name"]',
-    '[class*=" sprite-selector-item_sprite-name"]'
+    '[class*=" sprite-selector-item_sprite-name"]',
+    '[class^="description_description_"]',
+    '[class*=" description_description_"]'
 ].join(',');
 
 export const startCustomName = () => {
