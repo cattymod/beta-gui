@@ -712,12 +712,17 @@ const menuBar = (
         }}
     >
         <img
-            src="https://cattymod.app/assets/cattymod-empty.png"
-            alt=""
-            draggable={false}
-            width={20}
-            height={24.5}
-        />
+    src={(() => {
+        const customName = localStorage.getItem("cattymod:customName");
+        return customName && /^[a-zA-Z0-9]/.test(customName)
+            ? `https://cattymod.app/assets/empty-letters/${customName[0].toUpperCase()}Glow-placeholder.png`
+            : "https://cattymod.app/assets/cattymod-empty.png";
+    })()}
+    alt=""
+    draggable={false}
+    width={20}
+    height={24.5}
+/>
         <h4 className={styles.collapsibleLabel}>
             CattyMod
         </h4>
