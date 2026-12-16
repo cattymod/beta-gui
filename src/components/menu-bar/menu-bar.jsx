@@ -720,7 +720,6 @@ const menuBar = (
     })()}
     alt=""
     draggable={false}
-    width={20}
     height={24.5}
 />
         <h4 className={styles.collapsibleLabel}>
