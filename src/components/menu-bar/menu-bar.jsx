@@ -715,7 +715,7 @@ const menuBar = (
     src={(() => {
         const customName = localStorage.getItem("cattymod:customName");
         return customName && /^[a-zA-Z0-9]/.test(customName)
-            ? `https://cattymod.app/assets/empty-letters/${customName[0].toUpperCase()}Glow-placeholder.png`
+            ? `https://cattymod.app/assets/empty-letters/Glow-${customName[0].toUpperCase()}.png`
             : "https://cattymod.app/assets/cattymod-empty.png";
     })()}
     alt=""
