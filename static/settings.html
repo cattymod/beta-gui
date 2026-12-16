@@ -1520,32 +1520,36 @@
       <!-- SIDEBAR -->
       <aside class="sidebar">
         <div class="brand">
-<div
-    class="brand-icon"
-    style={{
-        background: "linear-gradient(to right, #a855f7, #3b82f6)",
-        WebkitMaskImage: `url(${(() => {
-            const customName = localStorage.getItem("cattymod:customName");
-            return customName && /^[a-zA-Z0-9]/.test(customName)
-                ? `https://cattymod.app/assets/empty-letters/Glow-${customName[0].toUpperCase()}.png`
-                : "https://cattymod.app/assets/cattymod-empty.png";
-        })()})`,
-        maskImage: `url(${(() => {
-            const customName = localStorage.getItem("cattymod:customName");
-            return customName && /^[a-zA-Z0-9]/.test(customName)
-                ? `https://cattymod.app/assets/empty-letters/Glow-${customName[0].toUpperCase()}.png`
-                : "https://cattymod.app/assets/cattymod-empty.png";
-        })()})`,
-        WebkitMaskSize: "contain",
-        maskSize: "contain",
-        WebkitMaskRepeat: "no-repeat",
-        maskRepeat: "no-repeat",
-        WebkitMaskPosition: "center",
-        maskPosition: "center"
-    }}
-    role="img"
-    aria-label="CattyMod"
-/>
+<div class="brand-icon" id="cattymod-brand-icon" role="img" aria-label="CattyMod"></div>
+
+<style>
+.brand-icon {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(to right, #a855f7, #3b82f6);
+    -webkit-mask-image: var(--brand-mask);
+    mask-image: var(--brand-mask);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+</style>
+
+<script>
+(() => {
+    const customName = localStorage.getItem("cattymod:customName");
+
+    const imageUrl = customName && /^[a-zA-Z0-9]/.test(customName)
+        ? `https://cattymod.app/assets/empty-letters/Glow-${customName[0].toUpperCase()}.png`
+        : "https://cattymod.app/assets/cattymod-empty.png";
+
+    document.getElementById("cattymod-brand-icon")
+        .style.setProperty("--brand-mask", `url("${imageUrl}")`);
+})();
+</script>
           <div class="brand-text">
             <div class="brand-name">CattyMod</div>
             <div class="brand-subtitle">Settings</div>
