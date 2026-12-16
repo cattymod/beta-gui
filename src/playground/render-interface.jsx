@@ -49,6 +49,7 @@ import {removeScratch} from '../lib/removeScratch.js';
 import {startTour} from '../lib/tour.js';
 import {startAllMods} from '../lib/modRuntime.js';
 import {initCodeModeSwitch, destroyCodeModeSwitch} from '../lib/codeModeSwitch.js';
+import {startCustomName} from '../lib/customName.js';
 
 import styles from './interface.css';
 
@@ -263,7 +264,7 @@ class Interface extends React.Component {
     }
 componentDidMount () {
     this.cleanupMenuAnimations = initMenuAnimations();
-
+    this.cleanupCustomName = startCustomName();
     // Initialize the code mode switcher.
     initCodeModeSwitch();
 
@@ -311,6 +312,10 @@ componentWillUnmount () {
 
     if (this.cleanupScratchRemoval) {
         this.cleanupScratchRemoval();
+    }
+
+    if (this.cleanupCustomName) {
+        this.cleanupCustomName();
     }
 
     // Remove the code mode switcher and its observers.
