@@ -1788,6 +1788,21 @@
                 </div>
               </div>
             </div>
+            <!-- Rename CattyMod -->
+            <div class="section">
+              <div class="section-title">Branding</div>
+              <div class="card">
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-title">Rename CattyMod</div>
+                    <div class="setting-description"> Change how CattyMod is displayed throughout the editor and settings. Leave empty to use the default name. </div>
+                  </div>
+                </div>
+                <div style="padding: 0 18px 18px;"> <label class="input-label" for="custom-name-input"> Custom Name </label>
+                  <input id="custom-name-input" class="text-input" type="text" maxlength="40" placeholder="Enter a custom name..." autocomplete="off" spellcheck="false">
+                </div>
+              </div>
+            </div>
           </section>
           <!-- PROJECTS -->
           <section id="page-projects" class="page" style="display:none;">
@@ -2360,6 +2375,45 @@
       const DEFAULT_STAGE_SIZE = "640x360";
       const STUDIO_VIEW_KEY = "cattymod:studioview";
       const DEFAULT_STUDIO_VIEW = "51500179";
+      /* ------------------------- Custom Name ------------------------- */
+      const CUSTOM_NAME_KEY = "cattymod:customName";
+      const customNameInput = document.getElementById("custom-name-input");
+
+      function getCustomName() {
+        return localStorage.getItem(CUSTOM_NAME_KEY) || "";
+      }
+
+      function replaceCustomName() {
+        const customName = getCustomName();
+        if (!customName) return;
+        const skip = ["input", "textarea", "select", "script", "style", "[contenteditable]"].join(",");
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const textNodes = [];
+        while (walker.nextNode()) {
+          textNodes.push(walker.currentNode);
+        }
+        for (const textNode of textNodes) {
+          const parent = textNode.parentElement;
+          if (!parent || parent.closest(skip)) continue;
+          textNode.nodeValue = textNode.nodeValue.replace(/CattyMod/gi, customName);
+        }
+      }
+      // Load the saved value and apply the branding once when Settings opens.
+      if (customNameInput) {
+        customNameInput.value = getCustomName();
+        // Save only when the user finishes editing, not on every keystroke.
+        customNameInput.addEventListener("change", () => {
+          const value = customNameInput.value.trim();
+          if (value) {
+            localStorage.setItem(CUSTOM_NAME_KEY, value);
+          } else {
+            localStorage.removeItem(CUSTOM_NAME_KEY);
+          }
+          // Reload once so the whole page is rebuilt from its original text.
+          location.reload();
+        });
+      }
+      replaceCustomName();
       /* ------------------------- Theme ------------------------- */
       const darkModeSelect = document.getElementById("dark-mode-select");
 
@@ -3482,10 +3536,10 @@
 
       function clearPresetSettingsExceptProtectedKeys() {
         // Presets must never modify these user preferences.
-        const protectedKeys = new Set(["cattymod:closedNews", "tw:addons"]);
-        Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index))
-          .filter(key => key && !protectedKeys.has(key))
-          .forEach(key => localStorage.removeItem(key));
+        const protectedKeys = new Set(["cattymod:closedNews", "tw:addons", "cattymod:tourCompleted", "cattymod:customName"]);
+        Array.from({
+          length: localStorage.length
+        }, (_, index) => localStorage.key(index)).filter(key => key && !protectedKeys.has(key)).forEach(key => localStorage.removeItem(key));
       }
 
       function resetSettingsForPreset(accent = null) {
@@ -3516,34 +3570,35 @@
           return;
         }
         if (!["turbowarp", "penguinmod", "snailide"].includes(preset)) return;
-
         // Start from a clean configuration without changing protected user preferences.
         clearPresetSettingsExceptProtectedKeys();
         localStorage.setItem(MODS_SHOW_KEY, "true");
         localStorage.setItem(ADVANCED_SHOW_KEY, "true");
         localStorage.setItem(LOGO_VISIBLE_KEY, "false");
-        localStorage.setItem(
-  CUSTOM_PROJECT_KEY,
-  preset === "turbowarp" ? "1051157469" :
-  preset === "snailide" ? "1254393692" :
-  "1034321129"
-);
+        localStorage.setItem(CUSTOM_PROJECT_KEY, preset === "turbowarp" ? "1051157469" : preset === "snailide" ? "1254393692" : "1034321129");
         localStorage.setItem(NAV_POSITION_KEY, "Left");
         localStorage.setItem(STAGE_SIZE_KEY, "480x360");
-        localStorage.setItem(
-  STUDIO_VIEW_KEY,
-  preset === "turbowarp" ? "27205657" : DEFAULT_STUDIO_VIEW
-);
+        localStorage.setItem(STUDIO_VIEW_KEY, preset === "turbowarp" ? "27205657" : DEFAULT_STUDIO_VIEW);
         const presetTheme = {
-          turbowarp: { accent: "red", flag: "greenflag" },
-          penguinmod: { accent: "blue", flag: "blueflag" },
-          snailide: { accent: "purple", flag: "purpleflag" }
-        }[preset];
-        localStorage.setItem(THEME_KEY, JSON.stringify({ accent: presetTheme.accent }));
+          turbowarp: {
+            accent: "red",
+            flag: "greenflag"
+          },
+          penguinmod: {
+            accent: "blue",
+            flag: "blueflag"
+          },
+          snailide: {
+            accent: "purple",
+            flag: "purpleflag"
+          }
+        } [preset];
+        localStorage.setItem(THEME_KEY, JSON.stringify({
+          accent: presetTheme.accent
+        }));
         localStorage.setItem(GO_ICON_KEY, presetTheme.flag);
         refreshSettingsAfterPreset();
       }
-
       document.querySelectorAll("[data-settings-preset]").forEach(button => {
         button.addEventListener("click", () => {
           applySettingsPreset(button.dataset.settingsPreset);
@@ -3552,7 +3607,6 @@
           });
         });
       });
-
       /* ------------------------- Labs / Beta ------------------------- */
       const betaButton = document.getElementById("beta-button");
       const betaButtonText = document.getElementById("beta-button-text");
