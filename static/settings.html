@@ -2375,46 +2375,71 @@
       const DEFAULT_STAGE_SIZE = "640x360";
       const STUDIO_VIEW_KEY = "cattymod:studioview";
       const DEFAULT_STUDIO_VIEW = "51500179";
-      /* ------------------------- Custom Name ------------------------- */
-      const CUSTOM_NAME_KEY = "cattymod:customName";
-      const customNameInput = document.getElementById("custom-name-input");
+/* ------------------------- Custom Name ------------------------- */
 
-      function getCustomName() {
-        return localStorage.getItem(CUSTOM_NAME_KEY) || "";
-      }
+const CUSTOM_NAME_KEY = "cattymod:customName";
+const customNameInput = document.getElementById("custom-name-input");
 
-      function replaceCustomName() {
-        const customName = getCustomName();
-        if (!customName) return;
-        const skip = ["input", "textarea", "select", "script", "style", "[contenteditable]"].join(",");
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        const textNodes = [];
-        while (walker.nextNode()) {
-          textNodes.push(walker.currentNode);
-        }
-        for (const textNode of textNodes) {
-          const parent = textNode.parentElement;
-          if (!parent || parent.closest(skip)) continue;
-          textNode.nodeValue = textNode.nodeValue.replace(/CattyMod/gi, customName);
-        }
-      }
-      // Load the saved value and apply the branding once when Settings opens.
-      if (customNameInput) {
-        customNameInput.value = getCustomName();
-        // Save only when the user finishes editing, not on every keystroke.
-        customNameInput.addEventListener("change", () => {
-          const value = customNameInput.value.trim();
-          if (value) {
+function getCustomName() {
+    return localStorage.getItem(CUSTOM_NAME_KEY) || "";
+}
+
+function replaceCustomName() {
+    const customName = getCustomName();
+    if (!customName) return;
+
+    const skip = [
+        "input",
+        "textarea",
+        "select",
+        "script",
+        "style",
+        "[contenteditable]"
+    ].join(",");
+
+    const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT
+    );
+
+    const textNodes = [];
+
+    while (walker.nextNode()) {
+        textNodes.push(walker.currentNode);
+    }
+
+    for (const textNode of textNodes) {
+        const parent = textNode.parentElement;
+
+        if (!parent || parent.closest(skip)) continue;
+
+        textNode.nodeValue = textNode.nodeValue.replace(
+            /CattyMod/gi,
+            customName
+        );
+    }
+}
+
+// Load saved name.
+if (customNameInput) {
+    customNameInput.value = getCustomName();
+
+    customNameInput.addEventListener("change", () => {
+        const value = customNameInput.value.trim();
+
+        if (value) {
             localStorage.setItem(CUSTOM_NAME_KEY, value);
-          } else {
+        } else {
             localStorage.removeItem(CUSTOM_NAME_KEY);
-          }
-          // Reload once so the whole page is rebuilt from its original text.
-          location.reload();
-        });
-      }
-      replaceCustomName();
-      /* ------------------------- Theme ------------------------- */
+        }
+
+        location.reload();
+    });
+}
+
+// Apply branding once.
+replaceCustomName();
+        /* ------------------------- Theme ------------------------- */
       const darkModeSelect = document.getElementById("dark-mode-select");
 
       function readTheme() {
@@ -3507,107 +3532,161 @@
           setNavPosition(navPositionSelect.value);
         });
       }
-      /* ------------------------- Labs / Presets ------------------------- */
-      function refreshSettingsAfterPreset() {
-        applyTheme();
-        applySettingsAccent();
-        loadBlockStyle();
-        loadAccent();
-        loadCustomProject();
-        loadBulkCostumes();
-        loadGoIcon();
-        loadMobileTouchControls();
-        loadVerticalTabs();
-        loadGptEnabled();
-        loadCommunityEnabled();
-        loadLogoVisible();
-        loadPipEnabled();
-        loadPreferredProjectFileType();
-        loadMenuOptionVisibility();
-        loadNavPosition();
-        loadScratchElements();
-        loadStageSize();
-        loadStudioView();
-        loadHtmlFilePicker();
-        loadCodeModeSwitch();
-        loadTrampolineServer();
-        updateLucideLogo();
-      }
+/* ------------------------- Labs / Presets ------------------------- */
 
-      function clearPresetSettingsExceptProtectedKeys() {
-        // Presets must never modify these user preferences.
-        const protectedKeys = new Set(["cattymod:closedNews", "tw:addons", "cattymod:tourCompleted", "cattymod:customName"]);
-        Array.from({
-          length: localStorage.length
-        }, (_, index) => localStorage.key(index)).filter(key => key && !protectedKeys.has(key)).forEach(key => localStorage.removeItem(key));
-      }
+function refreshSettingsAfterPreset() {
+    applyTheme();
+    applySettingsAccent();
+    loadBlockStyle();
+    loadAccent();
+    loadCustomProject();
+    loadBulkCostumes();
+    loadGoIcon();
+    loadMobileTouchControls();
+    loadVerticalTabs();
+    loadGptEnabled();
+    loadCommunityEnabled();
+    loadLogoVisible();
+    loadPipEnabled();
+    loadPreferredProjectFileType();
+    loadMenuOptionVisibility();
+    loadNavPosition();
+    loadScratchElements();
+    loadStageSize();
+    loadStudioView();
+    loadHtmlFilePicker();
+    loadCodeModeSwitch();
+    loadTrampolineServer();
+    updateLucideLogo();
+}
 
-      function resetSettingsForPreset(accent = null) {
-        clearPresetSettingsExceptProtectedKeys();
-        // Explicitly persist both visibility flags as false for a clean reset.
-        localStorage.setItem(MODS_SHOW_KEY, "false");
-        localStorage.setItem(ADVANCED_SHOW_KEY, "false");
-        if (accent) {
-          const theme = {};
-          theme.accent = accent;
-          localStorage.setItem(THEME_KEY, JSON.stringify(theme));
-        }
-        refreshSettingsAfterPreset();
-      }
+// Set the branding for each preset.
+function setPresetCustomName(preset) {
+    const presetNames = {
+        turbowarp: "TurboWarp",
+        penguinmod: "PenguinMod",
+        mistwarp: "MistWarp",
+        snailide: "Snail IDE"
+    };
 
-      function applySettingsPreset(preset) {
-        if (preset === "cattymod") {
-          resetSettingsForPreset();
-          return;
-        }
-        if (preset === "mistwarp") {
-          resetSettingsForPreset("pink");
-          localStorage.setItem(CUSTOM_PROJECT_KEY, "1450642578");
-          localStorage.setItem(STAGE_SIZE_KEY, "480x360");
-          localStorage.setItem(STUDIO_VIEW_KEY, "50866201");
-          localStorage.setItem(GO_ICON_KEY, "greenflag");
-          refreshSettingsAfterPreset();
-          return;
-        }
-        if (!["turbowarp", "penguinmod", "snailide"].includes(preset)) return;
-        // Start from a clean configuration without changing protected user preferences.
-        clearPresetSettingsExceptProtectedKeys();
-        localStorage.setItem(MODS_SHOW_KEY, "true");
-        localStorage.setItem(ADVANCED_SHOW_KEY, "true");
-        localStorage.setItem(LOGO_VISIBLE_KEY, "false");
-        localStorage.setItem(CUSTOM_PROJECT_KEY, preset === "turbowarp" ? "1051157469" : preset === "snailide" ? "1254393692" : "1034321129");
-        localStorage.setItem(NAV_POSITION_KEY, "Left");
+    if (presetNames[preset]) {
+        localStorage.setItem(
+            CUSTOM_NAME_KEY,
+            presetNames[preset]
+        );
+    } else {
+        localStorage.removeItem(CUSTOM_NAME_KEY);
+    }
+}
+
+function clearPresetSettingsExceptProtectedKeys() {
+    // These preferences are preserved when applying presets.
+    const protectedKeys = new Set([
+        "cattymod:closedNews",
+        "tw:addons",
+        "cattymod:tourCompleted"
+    ]);
+
+    Array.from(
+        { length: localStorage.length },
+        (_, index) => localStorage.key(index)
+    )
+        .filter(key => key && !protectedKeys.has(key))
+        .forEach(key => localStorage.removeItem(key));
+}
+
+function resetSettingsForPreset(accent = null) {
+    clearPresetSettingsExceptProtectedKeys();
+
+    localStorage.setItem(MODS_SHOW_KEY, "false");
+    localStorage.setItem(ADVANCED_SHOW_KEY, "false");
+
+    if (accent) {
+        const theme = {};
+        theme.accent = accent;
+
+        localStorage.setItem(
+            THEME_KEY,
+            JSON.stringify(theme)
+        );
+    }
+
+    refreshSettingsAfterPreset();
+}
+
+function applySettingsPreset(preset) {
+    if (preset === "cattymod") {
+        resetSettingsForPreset();
+        setPresetCustomName(preset);
+        location.reload();
+        return;
+    }
+
+    if (preset === "mistwarp") {
+        resetSettingsForPreset("pink");
+
+        localStorage.setItem(CUSTOM_PROJECT_KEY, "1450642578");
         localStorage.setItem(STAGE_SIZE_KEY, "480x360");
-        localStorage.setItem(STUDIO_VIEW_KEY, preset === "turbowarp" ? "27205657" : DEFAULT_STUDIO_VIEW);
-        const presetTheme = {
-          turbowarp: {
-            accent: "red",
-            flag: "greenflag"
-          },
-          penguinmod: {
-            accent: "blue",
-            flag: "blueflag"
-          },
-          snailide: {
-            accent: "purple",
-            flag: "purpleflag"
-          }
-        } [preset];
-        localStorage.setItem(THEME_KEY, JSON.stringify({
-          accent: presetTheme.accent
-        }));
-        localStorage.setItem(GO_ICON_KEY, presetTheme.flag);
-        refreshSettingsAfterPreset();
-      }
-      document.querySelectorAll("[data-settings-preset]").forEach(button => {
-        button.addEventListener("click", () => {
-          applySettingsPreset(button.dataset.settingsPreset);
-          document.querySelectorAll("[data-settings-preset]").forEach(item => {
-            item.classList.toggle("active", item === button);
-          });
-        });
-      });
-      /* ------------------------- Labs / Beta ------------------------- */
+        localStorage.setItem(STUDIO_VIEW_KEY, "50866201");
+        localStorage.setItem(GO_ICON_KEY, "greenflag");
+
+        setPresetCustomName(preset);
+
+        location.reload();
+        return;
+    }
+
+    if (!["turbowarp", "penguinmod", "snailide"].includes(preset)) {
+        return;
+    }
+
+    // Start from a clean configuration.
+    clearPresetSettingsExceptProtectedKeys();
+
+    localStorage.setItem(MODS_SHOW_KEY, "true");
+    localStorage.setItem(ADVANCED_SHOW_KEY, "true");
+    localStorage.setItem(LOGO_VISIBLE_KEY, "false");
+
+    localStorage.setItem(
+        CUSTOM_PROJECT_KEY,
+        preset === "turbowarp" ? "1051157469" :
+        preset === "snailide" ? "1254393692" :
+        "1034321129"
+    );
+
+    localStorage.setItem(NAV_POSITION_KEY, "Left");
+    localStorage.setItem(STAGE_SIZE_KEY, "480x360");
+
+    localStorage.setItem(
+        STUDIO_VIEW_KEY,
+        preset === "turbowarp" ? "27205657" : DEFAULT_STUDIO_VIEW
+    );
+
+    const presetTheme = {
+        turbowarp: { accent: "red", flag: "greenflag" },
+        penguinmod: { accent: "blue", flag: "blueflag" },
+        snailide: { accent: "purple", flag: "purpleflag" }
+    }[preset];
+
+    localStorage.setItem(
+        THEME_KEY,
+        JSON.stringify({ accent: presetTheme.accent })
+    );
+
+    localStorage.setItem(GO_ICON_KEY, presetTheme.flag);
+
+    setPresetCustomName(preset);
+
+    refreshSettingsAfterPreset();
+    location.reload();
+}
+
+document.querySelectorAll("[data-settings-preset]").forEach(button => {
+    button.addEventListener("click", () => {
+        applySettingsPreset(button.dataset.settingsPreset);
+    });
+});
+        /* ------------------------- Labs / Beta ------------------------- */
       const betaButton = document.getElementById("beta-button");
       const betaButtonText = document.getElementById("beta-button-text");
       const isBeta = window.location.hostname === "beta.cattymod.app";
