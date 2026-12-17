@@ -258,24 +258,31 @@ const findElementByClassPrefix = prefix => {
 /*
  * Handle Scratch UI after loading a default project.
  *
- * All three elements are searched for together.
- * The two stage elements are clicked once each.
- * The studio wrapper is optional and clicked once.
+ * 1. Click the last button in stage-menu-wrapper.
+ * 2. Click Enter Fullscreen in stage-size-row.
+ * 3. Click Exit Fullscreen in unselect-wrapper.
+ * 4. Click the center of studioview_wrapper, if available.
+ *
+ * All elements are searched for together.
  */
 const handleDefaultProjectUI = async () => {
     try {
         const prefixes = {
+            stageMenu: 'stage-header_stage-menu-wrapper',
             stageSize: 'stage-header_stage-size-row',
-            fullscreen: 'stage-header_fullscreen-buttons-row',
+            unselect: 'stage-header_unselect-wrapper',
             studio: 'studioview_wrapper_'
         };
 
         const findElements = () => ({
+            stageMenu: findElementByClassPrefix(
+                prefixes.stageMenu
+            ),
             stageSize: findElementByClassPrefix(
                 prefixes.stageSize
             ),
-            fullscreen: findElementByClassPrefix(
-                prefixes.fullscreen
+            unselect: findElementByClassPrefix(
+                prefixes.unselect
             ),
             studio: findElementByClassPrefix(
                 prefixes.studio
@@ -284,10 +291,15 @@ const handleDefaultProjectUI = async () => {
 
         let elements = findElements();
 
-        // Wait until both required stage elements exist.
-        if (!elements.stageSize || !elements.fullscreen) {
+        // Wait for the three required elements together.
+        if (
+            !elements.stageMenu ||
+            !elements.stageSize ||
+            !elements.unselect
+        ) {
             await new Promise(resolve => {
                 let finished = false;
+                let timeout;
 
                 const finish = () => {
                     if (finished) return;
@@ -302,17 +314,13 @@ const handleDefaultProjectUI = async () => {
                     elements = findElements();
 
                     if (
+                        elements.stageMenu &&
                         elements.stageSize &&
-                        elements.fullscreen
+                        elements.unselect
                     ) {
                         finish();
                     }
                 });
-
-                const timeout = setTimeout(() => {
-                    elements = findElements();
-                    finish();
-                }, 10000);
 
                 observer.observe(document.documentElement, {
                     childList: true,
@@ -320,39 +328,95 @@ const handleDefaultProjectUI = async () => {
                     attributes: true,
                     attributeFilter: ['class']
                 });
+
+                timeout = setTimeout(finish, 10000);
             });
         }
 
-        // Refresh all elements together.
+        // Refresh references before clicking.
         elements = findElements();
 
-        // Click stage size row.
-        if (elements.stageSize) {
-            elements.stageSize.click();
+        /*
+         * 1. Click the last button in stage-menu-wrapper.
+         */
+        if (elements.stageMenu) {
+            const buttons =
+                elements.stageMenu.querySelectorAll(
+                    'button, [role="button"]'
+                );
 
-            console.log(
-                '[CattyMod] Clicked stage size row'
+            if (buttons.length > 0) {
+                buttons[buttons.length - 1].click();
+
+                console.log(
+                    '[CattyMod] Clicked last stage menu button'
+                );
+            } else {
+                console.warn(
+                    '[CattyMod] No buttons found in stage menu'
+                );
+            }
+        } else {
+            console.warn(
+                '[CattyMod] Stage menu not found'
             );
+        }
+
+        /*
+         * 2. Click Enter Fullscreen.
+         */
+        if (elements.stageSize) {
+            const fullscreenButton =
+                elements.stageSize.querySelector(
+                    '[aria-label="Enter full screen mode"]'
+                );
+
+            if (fullscreenButton) {
+                fullscreenButton.click();
+
+                console.log(
+                    '[CattyMod] Clicked enter fullscreen'
+                );
+            } else {
+                console.warn(
+                    '[CattyMod] Enter fullscreen button not found'
+                );
+            }
         } else {
             console.warn(
                 '[CattyMod] Stage size row not found'
             );
         }
 
-        // Click fullscreen buttons row.
-        if (elements.fullscreen) {
-            elements.fullscreen.click();
+        /*
+         * 3. Click Exit Fullscreen.
+         */
+        if (elements.unselect) {
+            const exitFullscreenButton =
+                elements.unselect.querySelector(
+                    '[aria-label="Exit full screen mode"]'
+                );
 
-            console.log(
-                '[CattyMod] Clicked fullscreen buttons row'
-            );
+            if (exitFullscreenButton) {
+                exitFullscreenButton.click();
+
+                console.log(
+                    '[CattyMod] Clicked exit fullscreen'
+                );
+            } else {
+                console.warn(
+                    '[CattyMod] Exit fullscreen button not found'
+                );
+            }
         } else {
             console.warn(
-                '[CattyMod] Fullscreen buttons row not found'
+                '[CattyMod] Unselect wrapper not found'
             );
         }
 
-        // Click the center of the studio wrapper once, if present.
+        /*
+         * 4. Click center of studio wrapper once.
+         */
         if (elements.studio) {
             const rect =
                 elements.studio.getBoundingClientRect();
@@ -371,7 +435,7 @@ const handleDefaultProjectUI = async () => {
                     );
                 } else {
                     console.warn(
-                        '[CattyMod] No target found at studio wrapper center'
+                        '[CattyMod] No target at studio wrapper center'
                     );
                 }
             } else {
