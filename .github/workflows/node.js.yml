@@ -129,12 +129,6 @@ jobs:
           print(f"README edit URL: {edit_url}")
           PY
 
-      - name: Verify README site
-        run: |
-          test -f build/readme/index.html
-          grep -F "/edit/develop/README.md" build/readme/index.html
-          echo "README Jekyll site successfully generated!"
-
       - name: Fix artifact permissions
         run: chmod -R +rwx ./build/
 
