@@ -275,7 +275,10 @@ export const loadCustomDefaultProject =
             vm.renderer &&
             typeof vm.renderer.draw === 'function'
         ) {
-            vm.renderer.draw();
+            setTimeout(() => {
+  vm.renderer.draw();
+}, 100);
+
         }
 
         console.log(
