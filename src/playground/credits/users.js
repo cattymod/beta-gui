@@ -20,7 +20,7 @@ const getServer = () => {
         window.location.hostname === 'turbowarp.xyz' ||
         window.location.hostname.endsWith('.turbowarp.xyz')
         ? `https://${window.location.hostname}`
-        : 'https://trampoline.turbowarp.org';
+        : 'https://reflect.cattymod.app';
 };
 
 const fromHardcoded = ({userID = '0', username}) => {

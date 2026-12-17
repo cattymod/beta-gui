@@ -2227,6 +2227,7 @@
                     <div class="setting-description"> Choose which TurboWarp Trampoline server CattyMod should use for project metadata, thumbnails, and other supported requests. </div>
                   </div>
                   <select id="trampoline-server-select" class="setting-select" aria-label="Trampoline Server">
+                    <option value="https://reflect.cattymod.app">CattyMod Reflect</option>
                     <option value="https://trampoline.turbowarp.org"> TurboWarp </option>
                     <option value="https://trampoline.turbowarp.xyz"> TurboWarp Mirror </option>
                     <option value="custom">Custom URL</option>
@@ -3238,7 +3239,7 @@
       }
 
       function getTrampolineServer() {
-        return localStorage.getItem(TRAMPOLINE_SERVER_KEY) || "https://trampoline.turbowarp.org";
+        return localStorage.getItem(TRAMPOLINE_SERVER_KEY) || "https://reflect.cattymod.app";
       }
 
       function updateTrampolineCustomVisibility() {
@@ -3249,8 +3250,11 @@
       function loadTrampolineServer() {
         if (!trampolineServerSelect) return;
         const saved = getTrampolineServer();
-        const presets = ["https://trampoline.turbowarp.org", "https://trampoline.turbowarp.xyz"];
-        if (presets.includes(saved)) {
+const presets = [
+    "https://trampoline.turbowarp.org",
+    "https://trampoline.turbowarp.xyz",
+    "https://reflect.cattymod.app"
+];        if (presets.includes(saved)) {
           trampolineServerSelect.value = saved;
           trampolineCustomUrl.value = "";
         } else {

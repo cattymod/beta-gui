@@ -22,7 +22,7 @@ const getServer = () => {
         // Ignore localStorage errors.
     }
 
-    return 'https://trampoline.turbowarp.org';
+    return 'https://reflect.cattymod.app';
 };
 
 /**
