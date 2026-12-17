@@ -228,12 +228,11 @@ const waitForVM = () => {
     });
 };
 
-
 /*
  * Load project into Scratch VM.
  *
- * Waits for the project-loaded event and the next
- * animation frame before drawing the renderer.
+ * Waits for the project-loaded event and redraws
+ * the renderer after the project has loaded.
  */
 export const loadCustomDefaultProject =
     async (vm, projectId = getCustomDefaultProject()) => {
@@ -260,30 +259,32 @@ export const loadCustomDefaultProject =
 
         await vm.loadProject(projectData);
 
-        // Wait for the VM to finish emitting its load event.
         await projectLoaded;
 
-        // Wait for the browser's next animation frame.
+        // Wait for browser rendering frames.
         await new Promise(resolve => {
             requestAnimationFrame(() => {
                 requestAnimationFrame(resolve);
             });
         });
 
-// Force the renderer to redraw after loading.
-await new Promise(resolve => setTimeout(resolve, 100));
+        // Allow the renderer to finish updating.
+        await new Promise(resolve => {
+            setTimeout(resolve, 500);
+        });
 
-if (vm.renderer) {
-    console.log('[CattyMod] Renderer:', vm.renderer);
-    console.log('[CattyMod] Draw function:', vm.renderer.draw);
+        // Force renderer redraw.
+        if (
+            vm.renderer &&
+            typeof vm.renderer.draw === 'function'
+        ) {
+            vm.renderer.draw();
 
-    if (typeof vm.renderer.draw === 'function') {
-        vm.renderer.draw();
-        console.log('[CattyMod] Renderer draw called!');
-    } else {
-        console.warn('[CattyMod] renderer.draw is unavailable');
-    }
-}
+            console.log(
+                '[CattyMod] Renderer manually redrawn!'
+            );
+        }
+
         console.log(
             `[CattyMod] Default project ${projectId} loaded`
         );
@@ -337,7 +338,6 @@ export const getDefaultProjectToLoad = () => {
  * Choose default project when clicking New.
  *
  * Custom project takes priority over seasonal projects.
- * URL restrictions do not apply here.
  */
 export const getNewDefaultProjectToLoad = () => {
     if (isFileProtocol()) {
@@ -352,8 +352,6 @@ export const getNewDefaultProjectToLoad = () => {
 
 /*
  * Shared default project loading queue.
- *
- * Prevents overlapping loads from being silently discarded.
  */
 let defaultProjectLoadQueue = Promise.resolve();
 
@@ -391,9 +389,6 @@ const loadDefaultProject = (
 
 /*
  * Load default project when New is clicked.
- *
- * Waits 500ms so TurboWarp's original New function
- * can finish creating its blank project first.
  */
 export const onNewClick = async () => {
     const projectId = getNewDefaultProjectToLoad();
