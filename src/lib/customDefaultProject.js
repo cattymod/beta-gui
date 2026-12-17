@@ -270,17 +270,20 @@ export const loadCustomDefaultProject =
             });
         });
 
-        // Draw only after the project has loaded.
-        if (
-            vm.renderer &&
-            typeof vm.renderer.draw === 'function'
-        ) {
-            setTimeout(() => {
-  vm.renderer.draw();
-}, 100);
+// Force the renderer to redraw after loading.
+await new Promise(resolve => setTimeout(resolve, 100));
 
-        }
+if (vm.renderer) {
+    console.log('[CattyMod] Renderer:', vm.renderer);
+    console.log('[CattyMod] Draw function:', vm.renderer.draw);
 
+    if (typeof vm.renderer.draw === 'function') {
+        vm.renderer.draw();
+        console.log('[CattyMod] Renderer draw called!');
+    } else {
+        console.warn('[CattyMod] renderer.draw is unavailable');
+    }
+}
         console.log(
             `[CattyMod] Default project ${projectId} loaded`
         );
