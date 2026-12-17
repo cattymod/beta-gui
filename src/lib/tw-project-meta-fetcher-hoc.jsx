@@ -14,7 +14,7 @@ const getServer = () => {
         return server.replace(/\/+$/, '');
     }
 
-    return 'https://trampoline.turbowarp.org';
+    return 'https://reflect.cattymod.app';
 };
 
 export const fetchProjectMeta = async projectId => {
