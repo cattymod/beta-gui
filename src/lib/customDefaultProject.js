@@ -228,8 +228,12 @@ const waitForVM = () => {
     });
 };
 
+
 /*
  * Load project into Scratch VM.
+ *
+ * Waits for the project-loaded event and the next
+ * animation frame before drawing the renderer.
  */
 export const loadCustomDefaultProject =
     async (vm, projectId = getCustomDefaultProject()) => {
@@ -249,9 +253,28 @@ export const loadCustomDefaultProject =
 
         if (!projectData) return false;
 
+        // Wait for the project-loaded event.
+        const projectLoaded = new Promise(resolve => {
+            vm.once('PROJECT_LOADED', resolve);
+        });
+
         await vm.loadProject(projectData);
 
-        if (vm.renderer && typeof vm.renderer.draw === 'function') {
+        // Wait for the VM to finish emitting its load event.
+        await projectLoaded;
+
+        // Wait for the browser's next animation frame.
+        await new Promise(resolve => {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(resolve);
+            });
+        });
+
+        // Draw only after the project has loaded.
+        if (
+            vm.renderer &&
+            typeof vm.renderer.draw === 'function'
+        ) {
             vm.renderer.draw();
         }
 
