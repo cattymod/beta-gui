@@ -251,6 +251,10 @@ export const loadCustomDefaultProject =
 
         await vm.loadProject(projectData);
 
+        if (vm.renderer && typeof vm.renderer.draw === 'function') {
+            vm.renderer.draw();
+        }
+
         console.log(
             `[CattyMod] Default project ${projectId} loaded`
         );
