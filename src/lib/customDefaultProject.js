@@ -27,7 +27,7 @@ const getServer = () => {
             return server.trim().replace(/\/+$/, '');
         }
     } catch (e) {
-        // Ignore localStorage errors.
+        console.error('[CattyMod] Failed to read server:', e);
     }
 
     return 'https://trampoline.turbowarp.org';
@@ -50,6 +50,7 @@ export const getCustomDefaultProject = () => {
             ? projectId
             : null;
     } catch (e) {
+        // console.error('[CattyMod] Failed to get custom project:', e);
         return null;
     }
 };
@@ -73,7 +74,7 @@ export const setCustomDefaultProject = projectId => {
             value
         );
     } catch (e) {
-        // Ignore localStorage errors.
+        console.error('[CattyMod] Failed to save custom project:', e);
     }
 };
 
@@ -86,7 +87,7 @@ export const clearCustomDefaultProject = () => {
             CUSTOM_DEFAULT_PROJECT_KEY
         );
     } catch (e) {
-        // Ignore localStorage errors.
+        console.error('[CattyMod] Failed to clear custom project:', e);
     }
 };
 
@@ -229,6 +230,162 @@ const waitForVM = () => {
 };
 
 /*
+ * Wait for an element matching a class prefix.
+ */
+const waitForElementByClassPrefix = (
+    prefix,
+    timeout = 5000
+) => {
+    return new Promise(resolve => {
+        const findElement = () => {
+            return Array.from(
+                document.querySelectorAll('[class]')
+            ).find(element =>
+                Array.from(element.classList).some(
+                    className => className.startsWith(prefix)
+                )
+            );
+        };
+
+        const existing = findElement();
+
+        if (existing) {
+            resolve(existing);
+            return;
+        }
+
+        let observer;
+
+        const timeoutId = setTimeout(() => {
+            observer?.disconnect();
+
+            console.warn(
+                `[CattyMod] Element not found: ${prefix}`
+            );
+
+            resolve(null);
+        }, timeout);
+
+        observer = new MutationObserver(() => {
+            const element = findElement();
+
+            if (element) {
+                clearTimeout(timeoutId);
+                observer.disconnect();
+                resolve(element);
+            }
+        });
+
+        observer.observe(document.documentElement, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class']
+        });
+    });
+};
+
+/*
+ * Click an element using its class prefix.
+ */
+const clickElementByClassPrefix = async prefix => {
+    try {
+        const element = await waitForElementByClassPrefix(
+            prefix
+        );
+
+        if (!element) return false;
+
+        element.click();
+
+        console.log(
+            `[CattyMod] Clicked element: ${prefix}`
+        );
+
+        return true;
+    } catch (e) {
+        console.error(
+            `[CattyMod] Failed to click ${prefix}:`,
+            e
+        );
+
+        return false;
+    }
+};
+
+/*
+ * Click the center of an element.
+ */
+const clickElementCenter = element => {
+    try {
+        const rect = element.getBoundingClientRect();
+
+        if (!rect.width || !rect.height) {
+            console.warn(
+                '[CattyMod] Cannot click center: element has no size'
+            );
+            return false;
+        }
+
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+
+        const target = document.elementFromPoint(x, y);
+
+        if (!target) {
+            console.warn(
+                '[CattyMod] No clickable target at element center'
+            );
+            return false;
+        }
+
+        target.click();
+
+        console.log(
+            '[CattyMod] Clicked center of studioview wrapper'
+        );
+
+        return true;
+    } catch (e) {
+        console.error(
+            '[CattyMod] Failed to click element center:',
+            e
+        );
+
+        return false;
+    }
+};
+
+/*
+ * Perform UI clicks after loading a default project.
+ */
+const handleDefaultProjectUI = async () => {
+    try {
+        await clickElementByClassPrefix(
+            'stage-header_stage-size-row'
+        );
+
+        await clickElementByClassPrefix(
+            'stage-header_fullscreen-buttons-row'
+        );
+
+        const studioWrapper =
+            await waitForElementByClassPrefix(
+                'studioview_wrapper_'
+            );
+
+        if (studioWrapper) {
+            clickElementCenter(studioWrapper);
+        }
+    } catch (e) {
+        console.error(
+            '[CattyMod] Default project UI handling failed:',
+            e
+        );
+    }
+};
+
+/*
  * Load project into Scratch VM.
  */
 export const loadCustomDefaultProject =
@@ -254,6 +411,9 @@ export const loadCustomDefaultProject =
         console.log(
             `[CattyMod] Default project ${projectId} loaded`
         );
+
+        // Handle Scratch UI after the project loads.
+        await handleDefaultProjectUI();
 
         return true;
     };
