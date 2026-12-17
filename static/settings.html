@@ -3250,8 +3250,11 @@
       function loadTrampolineServer() {
         if (!trampolineServerSelect) return;
         const saved = getTrampolineServer();
-        const presets = ["https://trampoline.turbowarp.org", "https://trampoline.turbowarp.xyz"];
-        if (presets.includes(saved)) {
+const presets = [
+    "https://trampoline.turbowarp.org",
+    "https://trampoline.turbowarp.xyz",
+    "https://reflect.cattymod.app"
+];        if (presets.includes(saved)) {
           trampolineServerSelect.value = saved;
           trampolineCustomUrl.value = "";
         } else {
