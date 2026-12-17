@@ -230,9 +230,6 @@ const waitForVM = () => {
 
 /*
  * Load project into Scratch VM.
- *
- * Waits for the project-loaded event and redraws
- * the renderer after the project has loaded.
  */
 export const loadCustomDefaultProject =
     async (vm, projectId = getCustomDefaultProject()) => {
@@ -252,38 +249,7 @@ export const loadCustomDefaultProject =
 
         if (!projectData) return false;
 
-        // Wait for the project-loaded event.
-        const projectLoaded = new Promise(resolve => {
-            vm.once('PROJECT_LOADED', resolve);
-        });
-
         await vm.loadProject(projectData);
-
-        await projectLoaded;
-
-        // Wait for browser rendering frames.
-        await new Promise(resolve => {
-            requestAnimationFrame(() => {
-                requestAnimationFrame(resolve);
-            });
-        });
-
-        // Allow the renderer to finish updating.
-        await new Promise(resolve => {
-            setTimeout(resolve, 500);
-        });
-
-        // Force renderer redraw.
-        if (
-            vm.renderer &&
-            typeof vm.renderer.draw === 'function'
-        ) {
-            vm.renderer.draw();
-
-            console.log(
-                '[CattyMod] Renderer manually redrawn!'
-            );
-        }
 
         console.log(
             `[CattyMod] Default project ${projectId} loaded`
@@ -338,6 +304,7 @@ export const getDefaultProjectToLoad = () => {
  * Choose default project when clicking New.
  *
  * Custom project takes priority over seasonal projects.
+ * URL restrictions do not apply here.
  */
 export const getNewDefaultProjectToLoad = () => {
     if (isFileProtocol()) {
@@ -352,6 +319,8 @@ export const getNewDefaultProjectToLoad = () => {
 
 /*
  * Shared default project loading queue.
+ *
+ * Prevents overlapping loads from being silently discarded.
  */
 let defaultProjectLoadQueue = Promise.resolve();
 
@@ -389,6 +358,9 @@ const loadDefaultProject = (
 
 /*
  * Load default project when New is clicked.
+ *
+ * Waits 500ms so TurboWarp's original New function
+ * can finish creating its blank project first.
  */
 export const onNewClick = async () => {
     const projectId = getNewDefaultProjectToLoad();
