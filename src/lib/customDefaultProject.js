@@ -27,7 +27,10 @@ const getServer = () => {
             return server.trim().replace(/\/+$/, '');
         }
     } catch (e) {
-        console.error('[CattyMod] Failed to read server:', e);
+        console.error(
+            '[CattyMod] Failed to read server:',
+            e
+        );
     }
 
     return 'https://trampoline.turbowarp.org';
@@ -50,7 +53,11 @@ export const getCustomDefaultProject = () => {
             ? projectId
             : null;
     } catch (e) {
-        // console.error('[CattyMod] Failed to get custom project:', e);
+        console.error(
+            '[CattyMod] Failed to get custom project:',
+            e
+        );
+
         return null;
     }
 };
@@ -74,7 +81,10 @@ export const setCustomDefaultProject = projectId => {
             value
         );
     } catch (e) {
-        console.error('[CattyMod] Failed to save custom project:', e);
+        console.error(
+            '[CattyMod] Failed to save custom project:',
+            e
+        );
     }
 };
 
@@ -87,7 +97,10 @@ export const clearCustomDefaultProject = () => {
             CUSTOM_DEFAULT_PROJECT_KEY
         );
     } catch (e) {
-        console.error('[CattyMod] Failed to clear custom project:', e);
+        console.error(
+            '[CattyMod] Failed to clear custom project:',
+            e
+        );
     }
 };
 
@@ -230,153 +243,151 @@ const waitForVM = () => {
 };
 
 /*
- * Wait for an element matching a class prefix.
+ * Find an element whose class starts with a prefix.
  */
-const waitForElementByClassPrefix = (
-    prefix,
-    timeout = 5000
-) => {
-    return new Promise(resolve => {
-        const findElement = () => {
-            return Array.from(
-                document.querySelectorAll('[class]')
-            ).find(element =>
-                Array.from(element.classList).some(
-                    className => className.startsWith(prefix)
-                )
-            );
-        };
-
-        const existing = findElement();
-
-        if (existing) {
-            resolve(existing);
-            return;
-        }
-
-        let observer;
-
-        const timeoutId = setTimeout(() => {
-            observer?.disconnect();
-
-            console.warn(
-                `[CattyMod] Element not found: ${prefix}`
-            );
-
-            resolve(null);
-        }, timeout);
-
-        observer = new MutationObserver(() => {
-            const element = findElement();
-
-            if (element) {
-                clearTimeout(timeoutId);
-                observer.disconnect();
-                resolve(element);
-            }
-        });
-
-        observer.observe(document.documentElement, {
-            childList: true,
-            subtree: true,
-            attributes: true,
-            attributeFilter: ['class']
-        });
-    });
+const findElementByClassPrefix = prefix => {
+    return Array.from(
+        document.querySelectorAll('[class]')
+    ).find(element =>
+        Array.from(element.classList).some(
+            className => className.startsWith(prefix)
+        )
+    ) || null;
 };
 
 /*
- * Click an element using its class prefix.
- */
-const clickElementByClassPrefix = async prefix => {
-    try {
-        const element = await waitForElementByClassPrefix(
-            prefix
-        );
-
-        if (!element) return false;
-
-        element.click();
-
-        console.log(
-            `[CattyMod] Clicked element: ${prefix}`
-        );
-
-        return true;
-    } catch (e) {
-        console.error(
-            `[CattyMod] Failed to click ${prefix}:`,
-            e
-        );
-
-        return false;
-    }
-};
-
-/*
- * Click the center of an element.
- */
-const clickElementCenter = element => {
-    try {
-        const rect = element.getBoundingClientRect();
-
-        if (!rect.width || !rect.height) {
-            console.warn(
-                '[CattyMod] Cannot click center: element has no size'
-            );
-            return false;
-        }
-
-        const x = rect.left + rect.width / 2;
-        const y = rect.top + rect.height / 2;
-
-        const target = document.elementFromPoint(x, y);
-
-        if (!target) {
-            console.warn(
-                '[CattyMod] No clickable target at element center'
-            );
-            return false;
-        }
-
-        target.click();
-
-        console.log(
-            '[CattyMod] Clicked center of studioview wrapper'
-        );
-
-        return true;
-    } catch (e) {
-        console.error(
-            '[CattyMod] Failed to click element center:',
-            e
-        );
-
-        return false;
-    }
-};
-
-/*
- * Perform UI clicks after loading a default project.
+ * Handle Scratch UI after loading a default project.
+ *
+ * All three elements are searched for together.
+ * The two stage elements are clicked once each.
+ * The studio wrapper is optional and clicked once.
  */
 const handleDefaultProjectUI = async () => {
     try {
-        await clickElementByClassPrefix(
-            'stage-header_stage-size-row'
-        );
+        const prefixes = {
+            stageSize: 'stage-header_stage-size-row',
+            fullscreen: 'stage-header_fullscreen-buttons-row',
+            studio: 'studioview_wrapper_'
+        };
 
-        await clickElementByClassPrefix(
-            'stage-header_fullscreen-buttons-row'
-        );
+        const findElements = () => ({
+            stageSize: findElementByClassPrefix(
+                prefixes.stageSize
+            ),
+            fullscreen: findElementByClassPrefix(
+                prefixes.fullscreen
+            ),
+            studio: findElementByClassPrefix(
+                prefixes.studio
+            )
+        });
 
-        const studioWrapper =
-            await waitForElementByClassPrefix(
-                'studioview_wrapper_'
-            );
+        let elements = findElements();
 
-        if (studioWrapper) {
-            clickElementCenter(studioWrapper);
+        // Wait until both required stage elements exist.
+        if (!elements.stageSize || !elements.fullscreen) {
+            await new Promise(resolve => {
+                let finished = false;
+
+                const finish = () => {
+                    if (finished) return;
+
+                    finished = true;
+                    observer.disconnect();
+                    clearTimeout(timeout);
+                    resolve();
+                };
+
+                const observer = new MutationObserver(() => {
+                    elements = findElements();
+
+                    if (
+                        elements.stageSize &&
+                        elements.fullscreen
+                    ) {
+                        finish();
+                    }
+                });
+
+                const timeout = setTimeout(() => {
+                    elements = findElements();
+                    finish();
+                }, 10000);
+
+                observer.observe(document.documentElement, {
+                    childList: true,
+                    subtree: true,
+                    attributes: true,
+                    attributeFilter: ['class']
+                });
+            });
         }
+
+        // Refresh all elements together.
+        elements = findElements();
+
+        // Click stage size row.
+        if (elements.stageSize) {
+            elements.stageSize.click();
+
+            console.log(
+                '[CattyMod] Clicked stage size row'
+            );
+        } else {
+            console.warn(
+                '[CattyMod] Stage size row not found'
+            );
+        }
+
+        // Click fullscreen buttons row.
+        if (elements.fullscreen) {
+            elements.fullscreen.click();
+
+            console.log(
+                '[CattyMod] Clicked fullscreen buttons row'
+            );
+        } else {
+            console.warn(
+                '[CattyMod] Fullscreen buttons row not found'
+            );
+        }
+
+        // Click the center of the studio wrapper once, if present.
+        if (elements.studio) {
+            const rect =
+                elements.studio.getBoundingClientRect();
+
+            if (rect.width > 0 && rect.height > 0) {
+                const target = document.elementFromPoint(
+                    rect.left + rect.width / 2,
+                    rect.top + rect.height / 2
+                );
+
+                if (target) {
+                    target.click();
+
+                    console.log(
+                        '[CattyMod] Clicked studio wrapper center'
+                    );
+                } else {
+                    console.warn(
+                        '[CattyMod] No target found at studio wrapper center'
+                    );
+                }
+            } else {
+                console.warn(
+                    '[CattyMod] Studio wrapper has no dimensions'
+                );
+            }
+        } else {
+            console.log(
+                '[CattyMod] Studio wrapper not found, skipping'
+            );
+        }
+
+        console.log(
+            '[CattyMod] Default project UI handling completed'
+        );
     } catch (e) {
         console.error(
             '[CattyMod] Default project UI handling failed:',
@@ -412,7 +423,6 @@ export const loadCustomDefaultProject =
             `[CattyMod] Default project ${projectId} loaded`
         );
 
-        // Handle Scratch UI after the project loads.
         await handleDefaultProjectUI();
 
         return true;
