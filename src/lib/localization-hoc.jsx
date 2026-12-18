@@ -20,8 +20,8 @@ const LocalizationHOC = function (WrappedComponent) {
         }
         render () {
             const {
-                locale,
-                onSetLanguage,
+                locale, // eslint-disable-line no-unused-vars
+                onSetLanguage, // eslint-disable-line no-unused-vars
                 ...componentProps
             } = this.props;
             return (

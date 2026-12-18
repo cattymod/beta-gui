@@ -118,6 +118,7 @@ class SpriteSelectorItem extends React.PureComponent {
     }
     render () {
         const {
+            /* eslint-disable no-unused-vars */
             asset,
             id,
             index,
@@ -130,6 +131,7 @@ class SpriteSelectorItem extends React.PureComponent {
             receivedBlocks,
             costumeURL,
             vm,
+            /* eslint-enable no-unused-vars */
             ...props
         } = this.props;
         return (
@@ -152,14 +154,18 @@ class SpriteSelectorItem extends React.PureComponent {
 }
 
 SpriteSelectorItem.propTypes = {
+    // eslint-disable-next-line react/forbid-prop-types
     asset: PropTypes.any,
     costumeURL: PropTypes.string,
     dispatchSetHoveredSprite: PropTypes.func.isRequired,
+    // eslint-disable-next-line react/forbid-prop-types
     dragPayload: PropTypes.any,
     dragType: PropTypes.string,
     dragging: PropTypes.bool,
+    // eslint-disable-next-line react/forbid-prop-types
     id: PropTypes.any,
     index: PropTypes.number,
+    // eslint-disable-next-line react/forbid-prop-types
     name: PropTypes.any,
     onClick: PropTypes.func,
     onDeleteButtonClick: PropTypes.func,

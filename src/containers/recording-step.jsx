@@ -43,7 +43,7 @@ class RecordingStep extends React.Component {
     }
     handleRecordingError (error) {
         log.error(error);
-        alert(this.props.intl.formatMessage(messages.alertMsg));
+        alert(this.props.intl.formatMessage(messages.alertMsg)); // eslint-disable-line no-alert
     }
     handleLevelUpdate (level) {
         this.setState({
@@ -61,8 +61,8 @@ class RecordingStep extends React.Component {
     }
     render () {
         const {
-            onRecord,
-            onStopRecording,
+            onRecord, // eslint-disable-line no-unused-vars
+            onStopRecording, // eslint-disable-line no-unused-vars
             ...componentProps
         } = this.props;
         return (

@@ -11,7 +11,7 @@ const TagButtonComponent = ({
     active,
     iconClassName,
     className,
-    tag,
+    tag, // eslint-disable-line no-unused-vars
     intlLabel,
     ...props
 }) => (

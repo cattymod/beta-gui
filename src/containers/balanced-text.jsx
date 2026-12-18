@@ -58,7 +58,7 @@ class BalancedText extends React.Component {
     render () {
         let {
             children,
-            resize,
+            resize, // eslint-disable-line no-unused-vars
             style,
             ...otherProps
         } = this.props;
@@ -87,7 +87,7 @@ class BalancedText extends React.Component {
 BalancedText.propTypes = {
     children: PropTypes.node,
     resize: PropTypes.bool,
-    style: PropTypes.object
+    style: PropTypes.object // eslint-disable-line react/forbid-prop-types
 };
 
 BalancedText.defaultProps = {

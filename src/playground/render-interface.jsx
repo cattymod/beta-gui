@@ -105,6 +105,7 @@ const Footer = () => (
         <div className={styles.footerContent}>
             <div className={styles.footerText}>
                 <FormattedMessage
+                    // eslint-disable-next-line max-len
                     defaultMessage="{APP_NAME} is not affiliated with Scratch, the Scratch Team, or the Scratch Foundation."
                     description="Disclaimer that CattyMod is not connected to Scratch"
                     id="tw.footer.disclaimer"
@@ -116,6 +117,7 @@ const Footer = () => (
 
             <div className={styles.footerText}>
                 <FormattedMessage
+                    // eslint-disable-next-line max-len
                     defaultMessage="Scratch is a project of the Scratch Foundation. It is available for free at {scratchDotOrg}."
                     description="A disclaimer that Scratch requires when referring to Scratch. {scratchDotOrg} is a link with text 'https://scratch.org/'"
                     id="tw.footer.scratchDisclaimer"
@@ -332,6 +334,7 @@ componentWillUnmount () {
         }
 
         const {
+            /* eslint-disable no-unused-vars */
             intl,
             hasCloudVariables,
             description,
@@ -340,6 +343,7 @@ componentWillUnmount () {
             isPlayerOnly,
             isRtl,
             projectId,
+            /* eslint-enable no-unused-vars */
             ...props
         } = this.props;
         const isHomepage = isPlayerOnly && !isFullScreen;

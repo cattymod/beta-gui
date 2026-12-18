@@ -30,8 +30,8 @@ class SliderMonitor extends React.Component {
     }
     render () {
         const {
-            vm,
-            value,
+            vm, // eslint-disable-line no-unused-vars
+            value, // eslint-disable-line no-unused-vars
             ...props
         } = this.props;
         return (

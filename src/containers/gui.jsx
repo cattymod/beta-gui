@@ -89,6 +89,7 @@ class GUI extends React.Component {
             throw this.props.error;
         }
         const {
+            /* eslint-disable no-unused-vars */
             assetHost,
             cloudHost,
             error,
@@ -101,6 +102,7 @@ class GUI extends React.Component {
             onVmInit,
             projectHost,
             projectId,
+            /* eslint-enable no-unused-vars */
             children,
             fetchingProject,
             isLoading,
