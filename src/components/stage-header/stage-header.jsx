@@ -81,7 +81,7 @@ const StageHeaderComponent = function (props) {
         vm
     } = props;
 
-    let header = null;
+    let header;
 
     const stageDimensions = getStageDimensions(stageSize, customStageSize, isFullScreen || isEmbedded);
 

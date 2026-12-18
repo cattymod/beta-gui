@@ -21,7 +21,6 @@ import {generateRandomUsername} from './tw-username';
 import {setSearchParams} from './tw-navigation-utils';
 import {defaultStageSize} from '../reducers/custom-stage-size';
 
-/* eslint-disable no-alert */
 
 const messages = defineMessages({
     invalidFPS: {
@@ -125,7 +124,7 @@ class FileHashRouter extends HashRouter {
     }
 
     generateURL ({projectId, isPlayerOnly, isFullScreen}) {
-        let newPathname = '';
+        let newPathname;
         let newHash = '';
 
         if (projectId !== '0') {
@@ -517,7 +516,6 @@ const TWStateManager = function (WrappedComponent) {
         }
         render () {
             const {
-                /* eslint-disable no-unused-vars */
                 intl,
                 customStageSize,
                 isFullScreen,
@@ -538,7 +536,6 @@ const TWStateManager = function (WrappedComponent) {
                 routingStyle,
                 username,
                 vm,
-                /* eslint-enable no-unused-vars */
                 ...props
             } = this.props;
             return (

@@ -38,7 +38,6 @@ const CustomExtensionModal = props => (
                 >
                     <FormattedMessage
                         defaultMessage="URL"
-                        // eslint-disable-next-line max-len
                         description="Button to choose to load an extension from a remote URL. Not much space, so keep this short."
                         id="tw.customExtensionModal.url"
                     />
@@ -51,7 +50,6 @@ const CustomExtensionModal = props => (
                 >
                     <FormattedMessage
                         defaultMessage="Files"
-                        // eslint-disable-next-line max-len
                         description="Button to choose to load an extension from one or more local files. Not much space, so keep this short."
                         id="tw.customExtensionModal.file"
                     />
@@ -64,7 +62,6 @@ const CustomExtensionModal = props => (
                 >
                     <FormattedMessage
                         defaultMessage="Text"
-                        // eslint-disable-next-line max-len
                         description="Button to choose to load an extension from a text input. Not much space, so keep this short."
                         id="tw.customExtensionModal.text"
                     />
@@ -163,7 +160,6 @@ const CustomExtensionModal = props => (
                 props.unsandboxed ? (
                     <p className={styles.trustedExtension}>
                         <FormattedMessage
-                            // eslint-disable-next-line max-len
                             defaultMessage="This extension will be loaded without the sandbox because it is from a trusted source."
                             description="Message that appears in custom extension prompt"
                             id="tw.customExtensionModal.trusted"
@@ -172,7 +168,6 @@ const CustomExtensionModal = props => (
                 ) : (
                     <p>
                         <FormattedMessage
-                            // eslint-disable-next-line max-len
                             defaultMessage="Extensions from untrusted URLs will always be loaded with the sandbox for security."
                             description="Message that appears in custom extension prompt"
                             id="tw.customExtensionModal.untrusted"
