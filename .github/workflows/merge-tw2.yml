@@ -1,0 +1,48 @@
+
+name: Merge and Revert TurboWarp
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  merge-and-revert:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch TurboWarp
+        run: |
+          git remote add upstream https://github.com/TurboWarp/scratch-gui.git
+          git fetch upstream develop
+
+      - name: Merge TurboWarp
+        run: |
+          git merge upstream/develop \
+            --no-commit \
+            --no-ff \
+            -X ours || true
+
+          git commit -m "Merge TurboWarp scratch-gui upstream"
+
+      - name: Revert merge
+        run: |
+          git revert -m 1 HEAD --no-edit
+
+      - name: Push changes
+        run: |
+          git push origin HEAD:${{ github.event.repository.default_branch }}
