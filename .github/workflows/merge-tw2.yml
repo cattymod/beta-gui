@@ -1,11 +1,8 @@
-
 name: Merge and Revert TurboWarp
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 0 * * *"
-
+  
 permissions:
   contents: write
 
@@ -30,18 +27,31 @@ jobs:
           git remote add upstream https://github.com/TurboWarp/scratch-gui.git
           git fetch upstream develop
 
-      - name: Merge TurboWarp
+      - name: Merge TurboWarp (ignore conflicts)
         run: |
           git merge upstream/develop \
             --no-commit \
             --no-ff \
             -X ours || true
 
-          git commit -m "Merge TurboWarp scratch-gui upstream"
+          # Resolve any remaining conflicts using ours
+          git diff --name-only --diff-filter=U | while read file; do
+            git checkout --ours -- "$file"
+            git add -- "$file"
+          done
 
-      - name: Revert merge
+          git commit -m "Merge TurboWarp scratch-gui upstream" || echo "Nothing to merge"
+
+      - name: Revert merge (ignore conflicts)
         run: |
-          git revert -m 1 HEAD --no-edit
+          git revert -m 1 HEAD --no-edit -X ours || {
+            git diff --name-only --diff-filter=U | while read file; do
+              git checkout --ours -- "$file"
+              git add -- "$file"
+            done
+
+            git revert --continue || git revert --skip || true
+          }
 
       - name: Push changes
         run: |
