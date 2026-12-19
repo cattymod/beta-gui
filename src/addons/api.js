@@ -745,7 +745,7 @@ class AddonRunner {
         this.resources = null;
 
         this.publicAPI = {
-            global: globalThis,
+            global,
             console,
             addon: {
                 tab: new Tab(id),

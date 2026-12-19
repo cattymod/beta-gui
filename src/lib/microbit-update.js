@@ -7,7 +7,7 @@ import keyMirror from 'keymirror';
 
 import log from './log.js';
 
-import hexUrl from '@turbowarp/firmware/microbit/scratch-microbit-1.2.0.hex';
+import hexUrl from '../generated/microbit-hex-url.cjs';
 
 /**
  * @typedef {import('@microbit/microbit-universal-hex').IndividualHex} IndividualHex
