@@ -2,7 +2,7 @@ name: Merge and Revert TurboWarp
 
 on:
   workflow_dispatch:
-  
+
 permissions:
   contents: write
 
@@ -27,30 +27,43 @@ jobs:
           git remote add upstream https://github.com/TurboWarp/scratch-gui.git
           git fetch upstream develop
 
-      - name: Merge TurboWarp (ignore conflicts)
+      - name: Merge TurboWarp (skip all conflicts)
         run: |
           git merge upstream/develop \
             --no-commit \
             --no-ff \
             -X ours || true
 
-          # Resolve any remaining conflicts using ours
-          git diff --name-only --diff-filter=U | while read file; do
-            git checkout --ours -- "$file"
-            git add -- "$file"
-          done
+          # Resolve ALL remaining conflicts using our version
+          conflicts=$(git diff --name-only --diff-filter=U)
 
-          git commit -m "Merge TurboWarp scratch-gui upstream" || echo "Nothing to merge"
+          if [ -n "$conflicts" ]; then
+            while IFS= read -r file; do
+              if git cat-file -e "HEAD:$file" 2>/dev/null; then
+                git checkout HEAD -- "$file"
+                git add -- "$file"
+              else
+                git rm -f --ignore-unmatch -- "$file"
+              fi
+            done <<< "$conflicts"
+          fi
 
-      - name: Revert merge (ignore conflicts)
+          # Commit only if there are changes
+          git commit -m "Merge TurboWarp scratch-gui upstream" || true
+
+      - name: Revert merge
         run: |
           git revert -m 1 HEAD --no-edit -X ours || {
-            git diff --name-only --diff-filter=U | while read file; do
-              git checkout --ours -- "$file"
-              git add -- "$file"
-            done
+            conflicts=$(git diff --name-only --diff-filter=U)
 
-            git revert --continue || git revert --skip || true
+            if [ -n "$conflicts" ]; then
+              while IFS= read -r file; do
+                git checkout --ours -- "$file" 2>/dev/null || true
+                git add -- "$file" 2>/dev/null || git rm -f --ignore-unmatch -- "$file"
+              done <<< "$conflicts"
+            fi
+
+            git revert --continue || git revert --skip
           }
 
       - name: Push changes
