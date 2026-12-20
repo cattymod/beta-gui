@@ -6,7 +6,7 @@
     const SHARE_OPTIONS = [
         {
             name: 'Scratch',
-            description: "A huge creative community where you can share anything, but it's quite limited.",
+            description: 'A huge creative community where you can share projects, meet creators, and discover new ideas.',
             icon: 'https://cattymod.app/assets/scratch.svg',
             url: 'https://scratch.mit.edu'
         },
@@ -25,7 +25,7 @@
     ];
 
     const BLUE = '#4C97FF';
-    const ORANGE = '#f59e0b';
+    const ORANGE = '#FF8C1A';
 
     let button;
     let overlay;
@@ -46,29 +46,38 @@
             text-align: left;
             background: white;
             color: #333;
+            width: 100%;
+            box-sizing: border-box;
         }
+
         .catty-share-card:hover {
             transform: translateY(-2px);
             border-color: ${BLUE};
         }
+
         .catty-share-card.selected {
             border-color: ${BLUE};
             background: #edf5ff;
         }
+
         .catty-share-card img {
             width: 42px;
             height: 42px;
             object-fit: contain;
+            flex-shrink: 0;
         }
+
         .catty-share-card strong {
             display: block;
             margin-bottom: 4px;
         }
+
         .catty-share-card small {
             display: block;
             color: #666;
             line-height: 1.4;
         }
+
         .catty-share-action {
             border: 0;
             border-radius: 8px;
@@ -76,18 +85,24 @@
             font-weight: bold;
             cursor: pointer;
         }
+
         .catty-share-action:disabled {
             opacity: .45;
             cursor: not-allowed;
         }
+
         @media (prefers-reduced-motion: reduce) {
-            .catty-share-card { transition: none; }
+            .catty-share-card {
+                transition: none;
+            }
         }
     `;
+
     document.head.appendChild(style);
 
     function closeModal() {
         if (!overlay) return;
+
         overlay.remove();
         overlay = null;
         selected = null;
@@ -99,6 +114,7 @@
         selected = null;
 
         overlay = document.createElement('div');
+
         Object.assign(overlay.style, {
             position: 'fixed',
             inset: '0',
@@ -111,6 +127,7 @@
         });
 
         const modal = document.createElement('div');
+
         Object.assign(modal.style, {
             width: 'min(500px, 100%)',
             maxHeight: '90vh',
@@ -124,6 +141,7 @@
         });
 
         const header = document.createElement('div');
+
         header.style.cssText =
             'display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;';
 
@@ -134,8 +152,10 @@
         const close = document.createElement('button');
         close.textContent = '×';
         close.setAttribute('aria-label', 'Close');
+
         close.style.cssText =
             'border:0;background:transparent;font-size:28px;cursor:pointer;color:#555;';
+
         close.onclick = closeModal;
 
         header.append(title, close);
@@ -163,6 +183,7 @@
             img.alt = '';
 
             const text = document.createElement('div');
+
             const name = document.createElement('strong');
             name.textContent = option.name;
 
@@ -193,6 +214,7 @@
         });
 
         const actions = document.createElement('div');
+
         actions.style.cssText =
             'display:flex;justify-content:flex-end;gap:10px;margin-top:22px;';
 
@@ -204,6 +226,7 @@
 
         ok.onclick = () => {
             if (!selected) return;
+
             window.open(selected.url, '_blank', 'noopener,noreferrer');
             closeModal();
         };
@@ -234,7 +257,10 @@
             location.pathname === '/editor' ||
             location.pathname === '/editor/';
 
-        if (!isEditor) {
+        const communityEnabled =
+            localStorage.getItem('cattymod:communityEnabled') !== 'false';
+
+        if (!isEditor || !communityEnabled) {
             removeButton();
             closeModal();
             return;
@@ -264,15 +290,19 @@
         });
 
         button.addEventListener('click', openModal);
+
         target.parentElement.insertBefore(button, target);
     }
 
+    // Watch for editor changes
     observer = new MutationObserver(checkEditor);
+
     observer.observe(document.documentElement, {
         childList: true,
         subtree: true
     });
 
+    // Detect navigation changes
     const originalPushState = history.pushState;
     const originalReplaceState = history.replaceState;
 
@@ -290,6 +320,7 @@
 
     window.addEventListener('popstate', checkEditor);
 
+    // Initial check
     checkEditor();
 
     // Optional cleanup function
@@ -301,6 +332,7 @@
 
         history.pushState = originalPushState;
         history.replaceState = originalReplaceState;
+
         window.removeEventListener('popstate', checkEditor);
 
         delete window.__cattyShareInstalled;
