@@ -7,19 +7,19 @@
 const SHARE_OPTIONS = [
     {
         name: 'Scratch',
-        description: 'Share your projects with the Scratch community! Connect with creators and explore amazing projects. Keep in mind that Scratch has some limitations on what your creations can do.',
+        description: 'Reach the official Scratch community. Note: Only works with standard Scratch blocks—projects using CattyMod or TurboWarp extensions will not load.',
         icon: 'https://cattymod.app/assets/scratch.svg',
         url: 'https://scratch.mit.edu'
     },
     {
         name: 'CattyMod',
-        description: 'Your creative space, your community! Share your projects, showcase your creations, and discover what others are making with CattyMod.',
+        description: 'Publish directly to the CattyMod community with full support for all CattyMod extensions, custom stage sizes, and advanced features.',
         icon: 'https://cattymod.app/assets/cattymod.svg',
         url: 'https://cattymod.app/explore/upload'
     },
     {
         name: 'TurboWarp',
-        description: 'Share your project with a temporary link! Perfect for quick previews, demos, and showing your creations to others.',
+        description: 'Generate a temporary link for quick previews and demos. Note: Supports standard Scratch and TurboWarp extensions only.',
         icon: 'https://cattymod.app/assets/turbowarp.svg',
         url: 'https://share.turbowarp.org'
     }
