@@ -168,7 +168,7 @@ const Credits = () => (
                 CattyMod is hosted using <a href="https://pages.github.com">GitHub Pages</a>.
             </p>
             <p>
-                The domain, <code>cattymod.app</code>, is registered through <a href="https://ionos.co.uk">IONOS UK</a>.
+                The domain, <code>cattymod.app</code>, is registered through <a href="https://ionos.co.uk">IONOS UK</a>, and its nameservers are from Cloudflare.
             </p>
         </section>
         
