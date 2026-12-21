@@ -15,7 +15,7 @@ const SHARE_OPTIONS = [
         name: 'CattyMod',
         description: 'Your creative space, your community! Share your projects, showcase your creations, and discover what others are making with CattyMod.',
         icon: 'https://cattymod.app/assets/cattymod.svg',
-        url: 'https://cattymod.app/explore'
+        url: 'https://cattymod.app/explore/upload'
     },
     {
         name: 'TurboWarp',
