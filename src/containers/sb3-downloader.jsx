@@ -54,6 +54,7 @@ const concatenateByteArrays = arrays => {
  */
 const useHtmlFilePicker = () => {
     try {
+        if (window.self !== window.top) return true;
         return localStorage.getItem('cattymod:htmlpicker') === 'true';
     } catch (err) {
         return false;
