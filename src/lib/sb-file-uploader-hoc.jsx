@@ -67,15 +67,14 @@ const SBFileUploaderHOC = function (WrappedComponent) {
             );
         }
 
-        useHtmlFilePicker () {
-            try {
-                return localStorage.getItem('cattymod:htmlpicker') === 'true';
-            } catch (err) {
-                return false;
-            }
-        }
-
-        getSupportedExtensions () {
+useHtmlFilePicker () {
+    try {
+        if (window.self !== window.top) return true;
+        return localStorage.getItem('cattymod:htmlpicker') === 'true';
+    } catch (err) {
+        return true;
+    }
+}        getSupportedExtensions () {
             const extensions = [
                 'cmp',
                 'pmp',
