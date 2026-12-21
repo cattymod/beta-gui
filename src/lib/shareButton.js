@@ -6,16 +6,16 @@
 
 const SHARE_OPTIONS = [
     {
+        name: 'CattyMod (Recommended)',
+        description: 'Publish directly to the CattyMod community with full support for all CattyMod extensions, custom stage sizes, and advanced features.',
+        icon: 'https://cattymod.app/assets/cattymod.svg',
+        url: 'https://cattymod.app/explore/upload'
+    },
+    {
         name: 'Scratch',
         description: 'Reach the official Scratch community. Note: Only works with standard Scratch blocks—projects using CattyMod or TurboWarp extensions will not load.',
         icon: 'https://cattymod.app/assets/scratch.svg',
         url: 'https://scratch.mit.edu'
-    },
-    {
-        name: 'CattyMod',
-        description: 'Publish directly to the CattyMod community with full support for all CattyMod extensions, custom stage sizes, and advanced features.',
-        icon: 'https://cattymod.app/assets/cattymod.svg',
-        url: 'https://cattymod.app/explore/upload'
     },
     {
         name: 'TurboWarp',
