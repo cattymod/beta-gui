@@ -55,12 +55,16 @@ const concatenateByteArrays = arrays => {
 const useHtmlFilePicker = () => {
     try {
         if (window.self !== window.top) return true;
+    } catch (err) {
+        return true;
+    }
+
+    try {
         return localStorage.getItem('cattymod:htmlpicker') === 'true';
     } catch (err) {
         return false;
     }
 };
-
 /**
  * CattyMod Project saver component passes a downloadProject function to its child.
  */
