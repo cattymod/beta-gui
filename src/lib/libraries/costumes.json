@@ -9229,9 +9229,9 @@
         "assetId": "83911b6d6d6b83337c12cf3afcacc22e",
         "bitmapResolution": 1,
         "dataFormat": "png",
-        "md5ext": "83911b6d6d6b83337c12cf3afcacc22e.png",
-        "rotationCenterX": 0,
-        "rotationCenterY": 0
+        "md5ext": "83911b6d6d6b83337c12cf3afcacc22e.svg",
+        "rotationCenterX": 65.25,
+        "rotationCenterY": 88.75
     },
     {
         "name": "SM404-b",
@@ -9251,9 +9251,9 @@
         "assetId": "eff8117093ce0651395fe06ffeb0ea19",
         "bitmapResolution": 1,
         "dataFormat": "png",
-        "md5ext": "eff8117093ce0651395fe06ffeb0ea19.png",
-        "rotationCenterX": 0,
-        "rotationCenterY": 0
+        "md5ext": "eff8117093ce0651395fe06ffeb0ea19.svg",
+        "rotationCenterX": 43.25,
+        "rotationCenterY": 81.5
     },
     {
         "name": "Snake-a",
