@@ -11631,8 +11631,8 @@
                 "bitmapResolution": 1,
                 "md5ext": "83911b6d6d6b83337c12cf3afcacc22e.svg",
                 "dataFormat": "png",
-                "rotationCenterX": 0,
-                "rotationCenterY": 0
+                "rotationCenterX": 65.25,
+                "rotationCenterY": 88.75
             },
             {
                 "assetId": "eff8117093ce0651395fe06ffeb0ea19",
@@ -11640,8 +11640,8 @@
                 "bitmapResolution": 1,
                 "md5ext": "eff8117093ce0651395fe06ffeb0ea19.svg",
                 "dataFormat": "png",
-                "rotationCenterX": 0,
-                "rotationCenterY": 0
+                "rotationCenterX": 43.25,
+                "rotationCenterY": 81.5
             }
         ],
         "sounds": [],
