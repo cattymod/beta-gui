@@ -9212,6 +9212,50 @@
         "rotationCenterY": 89
     },
     {
+        "name": "SM404 costume1",
+        "tags": [
+            "people",
+            "fantasy",
+            "mario",
+            "luigi",
+            "peach",
+            "yoshi",
+            "bowser",
+            "toad",
+            "wario",
+            "waluigi",
+            "daisy"
+        ],
+        "assetId": "83911b6d6d6b83337c12cf3afcacc22e",
+        "bitmapResolution": 1,
+        "dataFormat": "png",
+        "md5ext": "83911b6d6d6b83337c12cf3afcacc22e.png",
+        "rotationCenterX": 0,
+        "rotationCenterY": 0
+    },
+    {
+        "name": "SM404 costume2",
+        "tags": [
+            "people",
+            "fantasy",
+            "mario",
+            "luigi",
+            "peach",
+            "yoshi",
+            "bowser",
+            "toad",
+            "wario",
+            "waluigi",
+            "daisy"
+        ],
+        "assetId": "eff8117093ce0651395fe06ffeb0ea19",
+        "bitmapResolution": 1,
+        "dataFormat": "png",
+        "md5ext": "eff8117093ce0651395fe06ffeb0ea19.png",
+        "rotationCenterX": 0,
+        "rotationCenterY": 0
+    },
+    {
         "name": "Snake-a",
         "tags": [
             "animals",

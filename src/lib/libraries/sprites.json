@@ -11608,6 +11608,46 @@
         "blocks": {}
     },
     {
+        "name": "SM404",
+        "tags": [
+            "people",
+            "fantasy",
+            "mario",
+            "luigi",
+            "peach",
+            "yoshi",
+            "bowser",
+            "toad",
+            "wario",
+            "waluigi",
+            "daisy"
+        ],
+        "isStage": false,
+        "variables": {},
+        "costumes": [
+            {
+                "assetId": "83911b6d6d6b83337c12cf3afcacc22e",
+                "name": "costume1",
+                "bitmapResolution": 1,
+                "md5ext": "83911b6d6d6b83337c12cf3afcacc22e.png",
+                "dataFormat": "png",
+                "rotationCenterX": 0,
+                "rotationCenterY": 0
+            },
+            {
+                "assetId": "eff8117093ce0651395fe06ffeb0ea19",
+                "name": "costume2",
+                "bitmapResolution": 1,
+                "md5ext": "eff8117093ce0651395fe06ffeb0ea19.png",
+                "dataFormat": "png",
+                "rotationCenterX": 0,
+                "rotationCenterY": 0
+            }
+        ],
+        "sounds": [],
+        "blocks": {}
+    },
+    {
         "name": "Snake",
         "tags": [
             "animals",
