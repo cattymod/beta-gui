@@ -6,6 +6,7 @@ const DECEMBER_DEFAULT_PROJECT_ID = '1446109817';
 const OCTOBER_DEFAULT_PROJECT_ID = '1446147113';
 const APRIL_FIRST_DEFAULT_PROJECT_ID = '1446159537';
 const EASTER_DEFAULT_PROJECT_ID = '1452294725';
+const MARIO_DAY_DEFAULT_PROJECT_ID = '1453653451';
 
 const SCRATCH_PROJECTS_API =
     'https://projects.scratch.mit.edu/';
@@ -328,6 +329,11 @@ export const getSeasonalDefaultProject = () => {
     // April Fools' Day.
     if (month === 3 && day === 1) {
         return APRIL_FIRST_DEFAULT_PROJECT_ID;
+    }
+    
+    // Mario Day (March 10).
+    if (month === 2 && day === 10) {
+        return MARIO_DAY_DEFAULT_PROJECT_ID;
     }
 
     // Easter weekend (Good Friday through Easter Monday).
