@@ -93,7 +93,7 @@ class ListMonitorScroller extends React.Component {
             version
         } = this.props;
         // Keep the active index in view if defined, else must be undefined for List component
-        const scrollToIndex = activeIndex === null ? undefined : activeIndex;
+        const scrollToIndex = activeIndex === null ? undefined : activeIndex; /* eslint-disable-line no-undefined */
         return (
             <List
                 activeIndex={activeIndex}
@@ -106,7 +106,7 @@ class ListMonitorScroller extends React.Component {
                 rowCount={values.length}
                 rowHeight={24 /* Row size is same for all rows */}
                 rowRenderer={this.rowRenderer}
-                scrollToIndex={scrollToIndex}
+                scrollToIndex={scrollToIndex} /* eslint-disable-line no-undefined */
                 values={values}
                 version={version}
                 width={width}

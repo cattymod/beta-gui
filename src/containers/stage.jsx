@@ -443,9 +443,9 @@ class Stage extends React.Component {
     }
     render () {
         const {
-            vm,
-            onActivateColorPicker,
-            disableEditingTargetChange,
+            vm, // eslint-disable-line no-unused-vars
+            onActivateColorPicker, // eslint-disable-line no-unused-vars
+            disableEditingTargetChange, // eslint-disable-line no-unused-vars
             ...props
         } = this.props;
         return (

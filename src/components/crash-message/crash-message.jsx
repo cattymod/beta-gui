@@ -22,14 +22,14 @@ const CrashMessage = props => (
                 />
             </p>
             <p>
-                <FormattedMessage
-                    defaultMessage={'We are so sorry, but it looks like the page has crashed.' +
-                        ' Please refresh your page to try' +
-                        ' again.'}
-                    description="Message to inform the user that page has crashed."
-                    id="tw.gui.crashMessage.description"
-                />
-            </p>
+    <FormattedMessage
+        defaultMessage={'We are so sorry, but it looks like the page has crashed.' +
+            ' Please refresh your page to try' +
+            ' again. You might get more luck on CattyMod Lite.'}
+        description="Message to inform the user that page has crashed."
+        id="tw.gui.crashMessage.description"
+    />
+</p>
             {props.errorMessage && (
                 <p className={styles.errorMessage}>
                     {props.errorMessage}

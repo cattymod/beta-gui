@@ -18,14 +18,72 @@ const decorate = text => {
     ));
 
     // Make links clickable
+    // Redirect TurboWarp and Scratch project links to CattyMod
     const linkRegex = /(https?:\/\/[\w\d_\-.]{1,256}(?:\/(?:\S*[\w:/#[\]@$&'()*+=])?)?(?![^?!,:;\w\s]\S))/g;
-    text = reactStringReplace(text, linkRegex, (match, i) => (
-        <a
-            href={match}
-            rel="noreferrer"
-            key={match + i}
-        >{match}</a>
-    ));
+
+    text = reactStringReplace(text, linkRegex, (match, i) => {
+        let href = match;
+
+        try {
+            const url = new URL(match);
+
+            // Redirect TurboWarp links to CattyMod
+            if (
+                url.hostname === 'turbowarp.org' ||
+                url.hostname === 'www.turbowarp.org'
+            ) {
+                const path = url.pathname.split('/').filter(Boolean);
+
+                // Find the project ID
+                const projectId = path.find(segment => /^\d+$/.test(segment));
+
+                // Keep the original path, excluding the project ID
+                const newPath = path.filter(segment => segment !== projectId);
+
+                const newUrl = new URL('https://studio.cattymod.app/');
+
+                // Preserve paths such as /editor and /fullscreen
+                newUrl.pathname = newPath.length
+                    ? `/${newPath.join('/')}`
+                    : '';
+
+                // Preserve query parameters
+                newUrl.search = url.search;
+
+                // Move project ID to the hash
+                if (projectId) {
+                    newUrl.hash = projectId;
+                }
+
+                href = newUrl.toString();
+            }
+
+            // Redirect Scratch project links to CattyMod
+            const projectMatch = url.pathname.match(
+                /^\/projects\/(\d+)\/?$/
+            );
+
+            if (
+                (
+                    url.hostname === 'scratch.mit.edu' ||
+                    url.hostname === 'www.scratch.mit.edu'
+                ) &&
+                projectMatch
+            ) {
+                href = `#${projectMatch[1]}`;
+            }
+        } catch (e) {
+            // Keep the original URL if it cannot be parsed.
+        }
+
+        return (
+            <a
+                href={href}
+                rel="noreferrer"
+                key={match + i}
+            >{match}</a>
+        );
+    });
 
     // Make hashtags clickable
     text = reactStringReplace(text, /#([\w-]+)/g, (match, i) => (

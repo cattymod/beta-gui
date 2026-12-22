@@ -1,0 +1,71 @@
+name: Merge and Revert TurboWarp
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  merge-and-revert:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch TurboWarp
+        run: |
+          git remote add upstream https://github.com/TurboWarp/scratch-gui.git
+          git fetch upstream develop
+
+      - name: Merge TurboWarp (skip all conflicts)
+        run: |
+          git merge upstream/develop \
+            --no-commit \
+            --no-ff \
+            -X ours || true
+
+          # Resolve ALL remaining conflicts using our version
+          conflicts=$(git diff --name-only --diff-filter=U)
+
+          if [ -n "$conflicts" ]; then
+            while IFS= read -r file; do
+              if git cat-file -e "HEAD:$file" 2>/dev/null; then
+                git checkout HEAD -- "$file"
+                git add -- "$file"
+              else
+                git rm -f --ignore-unmatch -- "$file"
+              fi
+            done <<< "$conflicts"
+          fi
+
+          # Commit only if there are changes
+          git commit -m "Merge TurboWarp scratch-gui upstream" || true
+
+      - name: Revert merge
+        run: |
+          git revert -m 1 HEAD --no-edit -X ours || {
+            conflicts=$(git diff --name-only --diff-filter=U)
+
+            if [ -n "$conflicts" ]; then
+              while IFS= read -r file; do
+                git checkout --ours -- "$file" 2>/dev/null || true
+                git add -- "$file" 2>/dev/null || git rm -f --ignore-unmatch -- "$file"
+              done <<< "$conflicts"
+            fi
+
+            git revert --continue || git revert --skip
+          }
+
+      - name: Push changes
+        run: |
+          git push origin HEAD:${{ github.event.repository.default_branch }}

@@ -215,7 +215,7 @@ class ListMonitor extends React.Component {
 
     render () {
         const {
-            vm,
+            vm, // eslint-disable-line no-unused-vars
             ...props
         } = this.props;
         return (

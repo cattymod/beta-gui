@@ -1,14 +1,22 @@
-scratch-gui modified for use in [TurboWarp](https://turbowarp.org/)
+# CattyMod GUI
+[![GitHub License](https://img.shields.io/github/license/cattymod/scratch-gui?logo=coursera&style=for-the-badge)](https://choosealicense.com/licenses/gpl-3.0/)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask%20DeepWiki-fix?style=for-the-badge&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAPoAAAD6AG1e1JrAAACIUlEQVRYw+2XP2gUQRTGv7d3JhYWQawkIBaCVWzETos0gmAnVoKNTSoLK0E7EQQrC20sBVFBtLPQRgTBtBaKjYgIQUSxiJq7fT+LvCGPJZdNLt4dQj5Y3u7sznzfzLw/s9IO/icANiniCujEfWdsQgBLxAbsbraPZcmBfcAt4DNwKQsZNfEUsAB8YRV12LfA6ZHuedg7AO7ed/c+UBcbQhbiu+6wXIM6EnZWkszMJe2Ke0n6I2la0v51hFeSMLN6OwIK6jJwEBdUYb2MAxRSz6sY4geiahFgLe1Hwq6YWe3us8AN4FQQU4QM64SPY69Xyr43fADgNjAPXHb3peSsD4FDQ0VLEjAHvIhBPS6AHvA1bBO9JPAXcHFbIRtJ5yzwIQZ9CZwAusDJENIkLqsG8DpNyIZJwSUk9wLHgakcesC1JCCjiHm1kYDNOEjptCxpSVK/8f73OFLxPLAYM3oCzEX7MXf/lJbc/8kWpA4HgQdpYI9IWAbeh83whi84cHXL+58EPBoQhnmm94EzwE3gZ2p/Dhzdbhg+TaRr01x7ftb4/jBwFzjXrCvDpmLW9crVLNeR9CaapoGemb2TdCERW1tNaBNQ8jktwmozqwtpqRNtdWAjARYk39IS12ZWRX7vmJmA71nQZgi36gN7gCvAj5xc3P0jcH7kx7Ik5IC73wsh14GZsZySow5002l4Jr0b6+m4eSyvpAn8lEzsx2QHo8RfUrlN+uPq4ksAAAAASUVORK5CYII=&color=167FF7&labelColor=555555)](https://deepwiki.com/cattymod/scratch-gui)
+[![View Docs](https://img.shields.io/badge/View%20Docs-fix?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1ib29rLWJvb2ttYXJrIHByZXZpZXctaWNvbiI+PHBhdGggZD0iTTEwIDJ2Ny43NTFhLjI1LjI1IDAgMDAuNDA3LjE5NWwyLjI4LTEuODM0YS41LjUgMCAwMS42MjcgMGwyLjI4IDEuODM0QS4yNS4yNSAwIDAwMTYgOS43NTFWMiIvPjxwYXRoIGQ9Ik00IDE5LjV2LTE1QTIuNSAyLjUgMCAwMTYuNSAySDE5YTEgMSAwIDAxMSAxdjE4YTEgMSAwIDAxLTEgMUg2LjVhMSAxIDAgMDEwLTVIMjAiLz48L3N2Zz4=&color=2da649&labelColor=555555)](https://cattymod.app/docs/)
 
-## Setup
 
-See https://docs.turbowarp.org/development/getting-started to setup the complete TurboWarp environment.
+[scratch-gui](https://github.com/scratchfoundation/scratch-gui) modified for use in [TurboWarp](https://turbowarp.org/) then modified for [CattyMod](https://cattymod.app), aka the best Scratch Mod!
 
-If you just want to play with the GUI then it's the same process as upstream scratch-gui.
+*Mirror mirror on the wall, who's the best scratch mod of them all? It's CattyMod! :3*
+
+## Building the Editor
+
+See https://docs.turbowarp.org/development/getting-started to setup the complete CattyMod environment.
+
+If you just want to play with the GUI then it's the same process as [scratchfoundation/scratch-gui](https://github.com/scratchfoundation/scratch-gui/).
 
 ## License
 
-TurboWarp's modifications to Scratch are licensed under the GNU General Public License v3.0. See LICENSE or https://www.gnu.org/licenses/ for details.
+All modifications here are licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE) or https://www.gnu.org/licenses/ for details.
 
 The following is the original license for scratch-gui, which we are required to retain. This is NOT the license of this project.
 
@@ -27,7 +35,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-src/lib/default-project/dango.svg is based on [Twemoji](https://twemoji.twitter.com/) and is licensed under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+“Dango Emoji” from the sprite library is based on [Twemoji](https://twitter.github.io/twemoji/) and is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 <!--
 
@@ -75,7 +83,7 @@ Here's how to link your local `scratch-gui` code to another project's `node_modu
 
 1. In your local `scratch-gui` repository's top level:
     1. Make sure you have run `npm install`
-    2. Build the `dist` directory by running `BUILD_MODE=dist npm run webpack`
+    2. Build the `dist` directory by running `BUILD_MODE=dist npm run build`
     3. Establish a link to this repository by running `npm link`
 
 2. From the top level of each repository (such as `scratch-www`) that depends on `scratch-gui`:
@@ -85,7 +93,7 @@ Here's how to link your local `scratch-gui` code to another project's `node_modu
 
 #### Using `npm run watch`
 
-Instead of `BUILD_MODE=dist npm run webpack`, you can use `BUILD_MODE=dist npm run watch` instead. This will watch for changes to your `scratch-gui` code, and automatically rebuild when there are changes. Sometimes this has been unreliable; if you are having problems, try going back to `BUILD_MODE=dist npm run webpack` until you resolve them.
+Instead of `BUILD_MODE=dist npm run build`, you can use `BUILD_MODE=dist npm run watch` instead. This will watch for changes to your `scratch-gui` code, and automatically rebuild when there are changes. Sometimes this has been unreliable; if you are having problems, try going back to `BUILD_MODE=dist npm run build` until you resolve them.
 
 #### Oh no! It didn't work!
 
@@ -141,7 +149,7 @@ produces. You will not see this activity (though you can hear it when sounds are
 Note that integration tests require you to first create a build that can be loaded in a browser:
 
 ```bash
-npm run webpack
+npm run build
 ```
 
 Then, you can run all integration tests:

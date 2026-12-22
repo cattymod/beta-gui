@@ -53,6 +53,7 @@ import twIcon from './tw/tw.svg';
 import customExtensionIcon from './custom/custom.svg';
 import returnIcon from './custom/return.svg';
 import galleryIcon from './gallery/gallery.svg';
+import cattyModGalleryIcon from './cattymod/library.svg';
 import {APP_NAME} from '../../brand';
 
 export default [
@@ -382,28 +383,35 @@ export default [
         incompatibleWithScratch: true,
         featured: true
     },
+    
+    {
+    name: 'CattyMod Extension Gallery',
+    href: 'https://cattymod.app/extensions',
+    extensionId: 'cattymod_gallery',
+    iconURL: cattyModGalleryIcon,
+    description: 'Browse and load extensions made for CattyMod.',
+    tags: ['cattymod'],
+    featured: true
+    },
     {
         name: (
             <FormattedMessage
-                defaultMessage="{APP_NAME} Blocks"
-                description="Name of the strange 'TurboWarp Blocks' extension"
+                defaultMessage="CattyMod Blocks"
+                description="Name of the strange 'CattyMod Blocks' extension"
                 id="tw.twExtension.name"
-                values={{
-                    APP_NAME
-                }}
             />
         ),
         extensionId: 'tw',
         iconURL: twIcon,
         description: (
             <FormattedMessage
-                defaultMessage="Weird new blocks."
-                description="Description of the strange 'TurboWarp Blocks' extension"
+                defaultMessage="A collection of useful, unusual, and CattyMod-exclusive blocks."
+                description="Description of the strange 'CattyMod Blocks' extension"
                 id="tw.twExtension.description"
             />
         ),
         incompatibleWithScratch: true,
-        tags: ['tw'],
+        tags: ['cattymod'],
         featured: true
     },
     {
@@ -423,16 +431,122 @@ export default [
                 id="tw.customExtension.description"
             />
         ),
-        tags: ['tw'],
+        tags: ['cattymod'],
         featured: true
         // Not marked as incompatible with Scratch so that clicking on it doesn't show a prompt
-    }
+    },
+    {
+    name: 'Modals',
+    extensionId: 'modals',
+    extensionURL: 'https://cattymod.app/extensions/modals.js',
+    iconURL: 'https://cattymod.app/extensions/modals.svg',
+    
+    credits: [
+        'Noahscratch493'
+    ],
+    
+    description: 'Create Scratch 3 style popup windows, embeds, and interactive prompts.',
+    tags: ['cattymod'],        
+    incompatibleWithScratch: true,
+    featured: true
+},
+{
+    name: 'Python',
+    extensionId: 'python',
+    extensionURL: 'https://cattymod.app/extensions/python.js',
+    iconURL: 'https://cattymod.app/extensions/python.svg',
+    
+    credits: [
+        'Noahscratch493'
+    ],
+    
+    description: 'Run Python code and integrate Python scripts directly into your projects.',
+    tags: ['cattymod'],        
+    incompatibleWithScratch: true,
+    featured: true
+},
+{
+    name: 'JavaScript',
+    extensionId: 'javascript',
+    extensionURL: 'https://cattymod.app/extensions/javascript.js',
+    iconURL: 'https://cattymod.app/extensions/javascript.svg',
+    
+    credits: [
+        'Noahscratch493'
+    ],
+    
+    description: 'Run JavaScript commands and more inside of your project.',
+    tags: ['cattymod'],        
+    incompatibleWithScratch: true,
+    featured: true
+},
+{
+    name: 'DangoAI',
+    extensionId: 'dangoai',
+    extensionURL: 'https://cattymod.app/extensions/dangoai.js',
+    iconURL: 'https://cattymod.app/extensions/dangoai.svg',
+    
+    credits: [
+        'Noahscratch493'
+    ],
+    
+    description: 'Add AI Chatbots to your CattyMod Projects!',
+    tags: ['cattymod'],        
+    incompatibleWithScratch: true,
+    featured: true
+},
+{
+    name: 'Speech to Text',
+    extensionId: 'speechtotext',
+    extensionURL: 'https://cattymod.app/extensions/stt.js',
+    iconURL: 'https://cattymod.app/extensions/stt.png',
+    
+    credits: [
+        'Noahscratch493'
+    ],
+    
+    description: 'Speak to your projects!',
+    tags: ['cattymod'],        
+    incompatibleWithScratch: true,
+    featured: true
+},
+{
+    name: 'Audio Recorder',
+    extensionId: 'dangoaudio',
+    extensionURL: 'https://cattymod.app/extensions/dangoaudio.js',
+    iconURL: 'https://cattymod.app/extensions/none.svg',
+    
+    credits: [
+        'Noahscratch493'
+    ],
+    
+    description: 'Record your voice in CattyMod!',
+    tags: ['cattymod'],        
+    incompatibleWithScratch: true,
+    featured: true
+},
+{
+    name: 'I\'m not a robot',
+    extensionId: 'imnotarobot',
+    extensionURL: 'https://cattymod.app/extensions/captcha.js',
+    iconURL: 'https://cattymod.app/extensions/captcha.svg',
+    
+    credits: [
+        'Noahscratch493'
+    ],
+    
+    description: 'Use Captcha tests in CattyMod, powered by hCaptcha!',
+    tags: ['cattymod'],        
+    incompatibleWithScratch: true,
+    featured: true
+},
+
 ];
 
 export const galleryLoading = {
     name: (
         <FormattedMessage
-            defaultMessage="{APP_NAME} Extension Gallery"
+            defaultMessage="TurboWarp Extension Gallery"
             description="Name of extensions.turbowarp.org in extension library"
             id="tw.extensionGallery.name"
             values={{
@@ -445,6 +559,7 @@ export const galleryLoading = {
     iconURL: galleryIcon,
     description: (
         <FormattedMessage
+            // eslint-disable-next-line max-len
             defaultMessage="Loading extension gallery..."
             description="Appears while loading extension list from the custom extension gallery"
             id="tw.extensionGallery.loading"
@@ -457,7 +572,7 @@ export const galleryLoading = {
 export const galleryMore = {
     name: (
         <FormattedMessage
-            defaultMessage="{APP_NAME} Extension Gallery"
+            defaultMessage="TurboWarp Extension Gallery"
             description="Name of extensions.turbowarp.org in extension library"
             id="tw.extensionGallery.name"
             values={{
@@ -470,6 +585,7 @@ export const galleryMore = {
     iconURL: galleryIcon,
     description: (
         <FormattedMessage
+            // eslint-disable-next-line max-len
             defaultMessage="Learn more about extensions at extensions.turbowarp.org."
             description="Appears after the extension list from the gallery was loaded successfully"
             id="tw.extensionGallery.more"
@@ -482,7 +598,7 @@ export const galleryMore = {
 export const galleryError = {
     name: (
         <FormattedMessage
-            defaultMessage="{APP_NAME} Extension Gallery"
+            defaultMessage="TurboWarp Extension Gallery"
             description="Name of extensions.turbowarp.org in extension library"
             id="tw.extensionGallery.name"
             values={{
@@ -495,6 +611,7 @@ export const galleryError = {
     iconURL: galleryIcon,
     description: (
         <FormattedMessage
+            // eslint-disable-next-line max-len
             defaultMessage="Error loading extension gallery. Visit extensions.turbowarp.org to find more extensions."
             description="Appears when an error occurred loading extension list from the custom extension gallery"
             id="tw.extensionGallery.error"

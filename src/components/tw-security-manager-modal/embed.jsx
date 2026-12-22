@@ -10,8 +10,8 @@ const EmbedModal = props => (
             <React.Fragment>
                 <p>
                     <FormattedMessage
-                        defaultMessage="The project wants to embed HTML content over the stage:"
-                        description="Part of modal when a project attempts to embed another page over the stage"
+                        defaultMessage="The project wants to embed HTML content over either the stage or editor:"
+                        description="Part of modal when a project attempts to embed another page over the stage or editor"
                         id="tw.embed.title1"
                     />
                 </p>
@@ -21,8 +21,8 @@ const EmbedModal = props => (
             <React.Fragment>
                 <p>
                     <FormattedMessage
-                        defaultMessage="The project wants to embed remote content over the stage:"
-                        description="Part of modal when a project attempts to embed another page over the stage"
+                        defaultMessage="The project wants to embed remote content over either the stage or editor:"
+                        description="Part of modal when a project attempts to embed another page over the stage or editor"
                         id="tw.embed.title2"
                     />
                 </p>
@@ -31,6 +31,7 @@ const EmbedModal = props => (
         )}
         <p>
             <FormattedMessage
+                // eslint-disable-next-line max-len
                 defaultMessage="While the embed will be sandboxed, it will still have access to information about your device such as your IP and general location."
                 description="Part of modal when a project attempts to embed another page over the stage"
                 id="tw.embed.risks"

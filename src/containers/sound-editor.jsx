@@ -490,22 +490,30 @@ SoundEditor.propTypes = {
     vm: PropTypes.instanceOf(VM).isRequired
 };
 
-const mapStateToProps = (state, {soundIndex}) => {
-    const sprite = state.scratchGui.vm.editingTarget.sprite;
-    // Make sure the sound index doesn't go out of range.
-    const index = soundIndex < sprite.sounds.length ? soundIndex : sprite.sounds.length - 1;
-    const sound = state.scratchGui.vm.editingTarget.sprite.sounds[index];
-    const audioBuffer = state.scratchGui.vm.getSoundBuffer(index);
-    return {
-        isStereo: audioBuffer.numberOfChannels !== 1,
-        duration: sound.sampleCount / sound.rate,
-        size: sound.asset ? sound.asset.data.byteLength : 0,
-        soundId: sound.soundId,
-        sampleRate: audioBuffer.sampleRate,
-        samples: audioBuffer.getChannelData(0),
-        isFullScreen: state.scratchGui.mode.isFullScreen,
-        name: sound.name,
-        vm: state.scratchGui.vm
+const mapStateToProps = () => {
+    let lastSoundProps;
+    return (state, {soundIndex}) => {
+        const vm = state.scratchGui.vm;
+        const sprite = vm.editingTarget.sprite;
+        if (sprite.sounds.length === 0) {
+            return lastSoundProps;
+        }
+        // Make sure the sound index doesn't go out of range.
+        const index = soundIndex < sprite.sounds.length ? soundIndex : sprite.sounds.length - 1;
+        const sound = sprite.sounds[index];
+        const audioBuffer = vm.getSoundBuffer(index);
+        lastSoundProps = {
+            isStereo: audioBuffer.numberOfChannels !== 1,
+            duration: sound.sampleCount / sound.rate,
+            size: sound.asset ? sound.asset.data.byteLength : 0,
+            soundId: sound.soundId,
+            sampleRate: audioBuffer.sampleRate,
+            samples: audioBuffer.getChannelData(0),
+            isFullScreen: state.scratchGui.mode.isFullScreen,
+            name: sound.name,
+            vm
+        };
+        return lastSoundProps;
     };
 };
 

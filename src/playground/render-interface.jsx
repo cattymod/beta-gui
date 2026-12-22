@@ -30,6 +30,7 @@ import TWPackagerIntegrationHOC from '../lib/tw-packager-integration-hoc.jsx';
 import SettingsStore from '../addons/settings-store-singleton';
 import '../lib/tw-fix-history-api';
 import GUI from './render-gui.jsx';
+import MobileControls from '../components/mobile-controls/mobile-controls.jsx';
 import MenuBar from '../components/menu-bar/menu-bar.jsx';
 import ProjectInput from '../components/tw-project-input/project-input.jsx';
 import FeaturedProjects from '../components/tw-featured-projects/featured-projects.jsx';
@@ -43,21 +44,30 @@ import {loadServiceWorker} from './load-service-worker';
 import runAddons from '../addons/entry';
 import InvalidEmbed from '../components/tw-invalid-embed/invalid-embed.jsx';
 import {APP_NAME} from '../lib/brand.js';
+import {initMenuAnimations} from '../lib/menuAnimations.js';
+import {removeScratch} from '../lib/removeScratch.js';
+import {startTour} from '../lib/tour.js';
+import {startAllMods} from '../lib/modRuntime.js';
+import {initCodeModeSwitch, destroyCodeModeSwitch} from '../lib/codeModeSwitch.js';
+import {startCustomName} from '../lib/customName.js';
 
 import styles from './interface.css';
 
-const isInvalidEmbed = window.parent !== window;
+const isEmbedded = window.parent !== window;
+const isEditor = window.location.pathname.includes('editor');
+
+const isInvalidEmbed = false;
 
 const handleClickAddonSettings = addonId => {
     // addonId might be a string of the addon to focus on, undefined, or an event (treat like undefined)
-    const path = process.env.ROUTING_STYLE === 'wildcard' ? 'addons' : 'addons.html';
+    const path = process.env.ROUTING_STYLE === 'wildcard' ? 'addons' : 'addons';
     const url = `${process.env.ROOT}${path}${typeof addonId === 'string' ? `#${addonId}` : ''}`;
     window.open(url);
 };
 
 const messages = defineMessages({
     defaultTitle: {
-        defaultMessage: 'Run Scratch projects faster',
+        defaultMessage: 'Scratch, Supercharged',
         description: 'Title of homepage',
         id: 'tw.guiDefaultTitle'
     }
@@ -80,15 +90,24 @@ if (AddonChannels.changeChannel) {
     });
 }
 
-runAddons();
+// Initialize CattyMod settings before loading the GUI
+if (localStorage.getItem('cattymod:advancedShow') === null) {
+    localStorage.setItem('cattymod:advancedShow', 'false');
+}
 
+if (localStorage.getItem('cattymod:addonsShow') === null) {
+    localStorage.setItem('cattymod:addonsShow', 'false');
+}
+
+runAddons();
 const Footer = () => (
     <footer className={styles.footer}>
         <div className={styles.footerContent}>
             <div className={styles.footerText}>
                 <FormattedMessage
+                    // eslint-disable-next-line max-len
                     defaultMessage="{APP_NAME} is not affiliated with Scratch, the Scratch Team, or the Scratch Foundation."
-                    description="Disclaimer that TurboWarp is not connected to Scratch"
+                    description="Disclaimer that CattyMod is not connected to Scratch"
                     id="tw.footer.disclaimer"
                     values={{
                         APP_NAME
@@ -98,6 +117,7 @@ const Footer = () => (
 
             <div className={styles.footerText}>
                 <FormattedMessage
+                    // eslint-disable-next-line max-len
                     defaultMessage="Scratch is a project of the Scratch Foundation. It is available for free at {scratchDotOrg}."
                     description="A disclaimer that Scratch requires when referring to Scratch. {scratchDotOrg} is a link with text 'https://scratch.org/'"
                     id="tw.footer.scratchDisclaimer"
@@ -117,61 +137,114 @@ const Footer = () => (
 
             <div className={styles.footerColumns}>
                 <div className={styles.footerSection}>
-                    <a href="credits.html">
+                    <a
+                        href="credits.html"
+                        target={isEmbedded ? '_blank' : undefined}
+                        rel={isEmbedded ? 'noopener noreferrer' : undefined}
+                    >
                         <FormattedMessage
                             defaultMessage="Credits"
                             description="Credits link in footer"
                             id="tw.footer.credits"
                         />
                     </a>
-                </div>
-                <div className={styles.footerSection}>
-                    <a href="https://desktop.turbowarp.org/">
-                        {/* Do not translate */}
-                        {'TurboWarp Desktop'}
-                    </a>
-                    <a href="https://packager.turbowarp.org/">
-                        {/* Do not translate */}
-                        {'TurboWarp Packager'}
-                    </a>
-                    <a href="https://docs.turbowarp.org/embedding">
+                                        <a
+                        href="readme"
+                        target={isEmbedded ? '_blank' : undefined}
+                        rel={isEmbedded ? 'noopener noreferrer' : undefined}
+                    >
                         <FormattedMessage
-                            defaultMessage="Embedding"
-                            description="Link in footer to embedding documentation for embedding link"
+                            defaultMessage="Open README"
+                            description="README link in footer"
+                            id="tw.footer.readme"
+                        />
+                    </a>
+                </div>
+
+                <div className={styles.footerSection}>
+                    <a
+                        href="https://studio.cattymod.app/#1334179304"
+                        target={isEmbedded ? '_blank' : undefined}
+                        rel={isEmbedded ? 'noopener noreferrer' : undefined}
+                    >
+                        {'Idea Generator'}
+                    </a>
+
+                    <a
+                        href="https://cattymod.app/docs"
+                        target={isEmbedded ? '_blank' : undefined}
+                        rel={isEmbedded ? 'noopener noreferrer' : undefined}
+                    >
+                        {'CattyMod Docs'}
+                    </a>
+
+                    <a
+                        href="https://cattymod.app"
+                        target={isEmbedded ? '_blank' : undefined}
+                        rel={isEmbedded ? 'noopener noreferrer' : undefined}
+                    >
+                        <FormattedMessage
+                            defaultMessage="Homepage"
+                            description="Go to the homepage"
                             id="tw.footer.embed"
                         />
                     </a>
-                    <a href="https://docs.turbowarp.org/url-parameters">
+
+                    <a
+                        href="https://scratch2.cattymod.app"
+                        target={isEmbedded ? '_blank' : undefined}
+                        rel={isEmbedded ? 'noopener noreferrer' : undefined}
+                    >
                         <FormattedMessage
-                            defaultMessage="URL Parameters"
-                            description="Link in footer to URL parameters documentation"
+                            defaultMessage="Scratch 2 Legacy"
+                            description="Run Scratch 2 anytime, anywhere!"
                             id="tw.footer.parameters"
                         />
                     </a>
-                    <a href="https://docs.turbowarp.org/">
+
+                    <a
+                        href="https://cattymod.app/desktop"
+                        target={isEmbedded ? '_blank' : undefined}
+                        rel={isEmbedded ? 'noopener noreferrer' : undefined}
+                    >
                         <FormattedMessage
-                            defaultMessage="Documentation"
-                            description="Link in footer to additional documentation"
+                            defaultMessage="Desktop"
+                            description="Run CattyMod Offline"
                             id="tw.footer.documentation"
                         />
                     </a>
                 </div>
+
                 <div className={styles.footerSection}>
-                    <a href="https://scratch.mit.edu/users/GarboMuffin/#comments">
+                    <a
+                        href="https://cattymod.app/feedback/"
+                        target={isEmbedded ? '_blank' : undefined}
+                        rel={isEmbedded ? 'noopener noreferrer' : undefined}
+                    >
                         <FormattedMessage
                             defaultMessage="Feedback & Bugs"
                             description="Link to feedback/bugs page"
                             id="tw.feedback"
                         />
                     </a>
-                    <a href="https://github.com/TurboWarp/">
+
+                    <a
+                        href="https://github.com/cattymod/"
+                        target={isEmbedded ? '_blank' : undefined}
+                        rel={isEmbedded ? 'noopener noreferrer' : undefined}
+                    >
                         <FormattedMessage
                             defaultMessage="Source Code"
                             description="Link to source code"
                             id="tw.code"
                         />
                     </a>
-                    <a href="privacy.html">
+
+                    <a
+                        href="privacy.html"
+                        target={isEmbedded ? '_blank' : undefined}
+                        rel={isEmbedded ? 'noopener noreferrer' : undefined}
+                    >
                         <FormattedMessage
                             defaultMessage="Privacy Policy"
                             description="Link to privacy policy"
@@ -189,11 +262,65 @@ class Interface extends React.Component {
         super(props);
         this.handleUpdateProjectTitle = this.handleUpdateProjectTitle.bind(this);
     }
-    componentDidUpdate (prevProps) {
-        if (prevProps.isLoading && !this.props.isLoading) {
-            loadServiceWorker();
-        }
+componentDidMount () {
+    this.cleanupMenuAnimations = initMenuAnimations();
+    this.cleanupCustomName = startCustomName();
+    // Initialize the code mode switcher.
+    initCodeModeSwitch();
+
+    // Automatically start custom mods outside embeds.
+    if (
+        !isEmbedded &&
+        !window.location.pathname.includes('/embed')
+    ) {
+        startAllMods().catch(error => {
+            console.error('[CattyMod] Failed to start custom mods:', error);
+        });
     }
+
+    if (localStorage.getItem('cattymod:removeScratch') === 'true') {
+        this.cleanupScratchRemoval = removeScratch();
+    }
+
+    this.showTourIfNeeded();
+}
+    componentDidUpdate (prevProps) {
+    if (prevProps.isLoading && !this.props.isLoading) {
+        loadServiceWorker();
+    }
+
+    // Player -> Editor transition
+    if (prevProps.isPlayerOnly && !this.props.isPlayerOnly) {
+        this.showTourIfNeeded();
+    }
+}
+
+showTourIfNeeded () {
+    if (
+        !this.props.isPlayerOnly &&
+        window.location.pathname.includes('editor') &&
+        localStorage.getItem('cattymod:tourCompleted') !== 'true'
+    ) {
+        startTour();
+    }
+}
+    
+componentWillUnmount () {
+    if (this.cleanupMenuAnimations) {
+        this.cleanupMenuAnimations();
+    }
+
+    if (this.cleanupScratchRemoval) {
+        this.cleanupScratchRemoval();
+    }
+
+    if (this.cleanupCustomName) {
+        this.cleanupCustomName();
+    }
+
+    // Remove the code mode switcher and its observers.
+    destroyCodeModeSwitch();
+}
     handleUpdateProjectTitle (title, isDefault) {
         if (isDefault || !title) {
             document.title = `${APP_NAME} - ${this.props.intl.formatMessage(messages.defaultTitle)}`;
@@ -207,6 +334,7 @@ class Interface extends React.Component {
         }
 
         const {
+            /* eslint-disable no-unused-vars */
             intl,
             hasCloudVariables,
             description,
@@ -215,6 +343,7 @@ class Interface extends React.Component {
             isPlayerOnly,
             isRtl,
             projectId,
+            /* eslint-enable no-unused-vars */
             ...props
         } = this.props;
         const isHomepage = isPlayerOnly && !isFullScreen;
@@ -246,14 +375,21 @@ class Interface extends React.Component {
                         width: `${Math.max(480, props.customStageSize.width) + 2}px`
                     }) : null}
                 >
-                    <GUI
-                        onClickAddonSettings={handleClickAddonSettings}
-                        onUpdateProjectTitle={this.handleUpdateProjectTitle}
-                        backpackVisible
-                        backpackHost="_local_"
-                        {...props}
-                    />
-                    {isHomepage ? (
+                   <GUI
+    onClickAddonSettings={handleClickAddonSettings}
+    onUpdateProjectTitle={this.handleUpdateProjectTitle}
+    backpackVisible
+    backpackHost="_local_"
+    {...props}
+/>
+
+{isFullScreen &&
+    props.vm &&
+    !isLoading &&
+    (localStorage.getItem('cattymod:mobileTouchControls') === null ||
+     localStorage.getItem('cattymod:mobileTouchControls') === 'true') && (
+        <MobileControls vm={props.vm} />
+    )} {isHomepage ? (
                         <React.Fragment>
                             {isBrowserSupported() ? null : (
                                 <BrowserModal isRtl={isRtl} />
@@ -275,21 +411,27 @@ class Interface extends React.Component {
                                     />
                                 </div>
                             ) : null}
-                            <div className={styles.section}>
-                                <p>
-                                    <FormattedMessage
-                                        defaultMessage="{APP_NAME} is a Scratch mod that compiles projects to JavaScript to make them run really fast. Try it out by inputting a project ID or URL above or choosing a featured project below."
-                                        description="Description of TurboWarp on the homepage"
-                                        id="tw.home.description"
-                                        values={{
-                                            APP_NAME
-                                        }}
-                                    />
-                                </p>
-                            </div>
-                            <div className={styles.section}>
-                                <FeaturedProjects studio="27205657" />
-                            </div>
+<div className={styles.section}>
+    <p>
+        <a
+            href="https://cattymod.app"
+            target={window.self !== window.top ? '_blank' : undefined}
+            rel={window.self !== window.top ? 'noopener noreferrer' : undefined}
+            style={{
+                color: '#4C97FF',
+                cursor: 'pointer'
+            }}
+        >
+            CattyMod
+        </a>
+        {' is a Scratch mod that supercharges projects with powerful features to make them run faster and better.'}
+
+        {localStorage.getItem('cattymod:removeScratch') !== 'true' &&
+            ' Try it out by inputting a project ID or URL above or choosing a featured project below.'}
+    </p>
+</div><div className={styles.section}>
+<FeaturedProjects studio={localStorage.getItem("cattymod:studioview") || "51500179"} />
+</div>
                         </React.Fragment>
                     ) : null}
                 </div>

@@ -8,7 +8,7 @@ const guiColors = {
     'ui-modal-overlay': '#333333aa',
     'ui-modal-background': '#111111',
     'ui-modal-foreground': '#eeeeee',
-    'ui-modal-header-background': '#333333',
+    'ui-modal-header-background': 'var(--looks-secondary)',
     'ui-modal-header-foreground': '#ffffff',
 
     'ui-white': '#111111',
@@ -17,7 +17,7 @@ const guiColors = {
 
     'text-primary': '#eeeeee',
 
-    'menu-bar-background': '#333333',
+    'menu-bar-background': 'var(--looks-secondary)',
 
     'assets-background': '#111111',
 
@@ -28,13 +28,13 @@ const guiColors = {
     'badge-background': '#16202c',
     'badge-border': '#203652',
 
-    'fullscreen-background': '#111111',
-    'fullscreen-accent': '#111111',
+    'fullscreen-background': '#000000',
+    'fullscreen-accent': '#000000',
 
     'page-background': '#111111',
     'page-foreground': '#eeeeee',
 
-    'project-title-inactive': 'var(--ui-secondary)',
+    'project-title-inactive': 'var(--ui-white-transparent)',
     'project-title-hover': '#ffffff3f',
 
     'link-color': '#44aaff',

@@ -222,7 +222,7 @@ class Monitor extends React.Component {
             if (numberOfColumns > 1) {
                 const msg = this.props.intl.formatMessage(messages.columnPrompt, {numberOfColumns});
                 // prompt() returns Promise in desktop app
-                columnNumber = parseInt(await prompt(msg), 10);
+                columnNumber = parseInt(await prompt(msg), 10); // eslint-disable-line no-alert
             }
             let newListValue;
             if (isNaN(columnNumber) || numberOfColumns === 1) {
@@ -296,15 +296,15 @@ Monitor.propTypes = {
     min: PropTypes.number,
     mode: PropTypes.oneOf(['default', 'slider', 'large', 'list']),
     monitorLayout: PropTypes.shape({
-        monitors: PropTypes.object,
-        savedMonitorPositions: PropTypes.object
+        monitors: PropTypes.object, // eslint-disable-line react/forbid-prop-types
+        savedMonitorPositions: PropTypes.object // eslint-disable-line react/forbid-prop-types
     }).isRequired,
     onDragEnd: PropTypes.func.isRequired,
-    opcode: PropTypes.string.isRequired,
-    params: PropTypes.object,
+    opcode: PropTypes.string.isRequired, // eslint-disable-line react/no-unused-prop-types
+    params: PropTypes.object, // eslint-disable-line react/no-unused-prop-types, react/forbid-prop-types
     removeMonitorRect: PropTypes.func.isRequired,
     resizeMonitorRect: PropTypes.func.isRequired,
-    spriteName: PropTypes.string,
+    spriteName: PropTypes.string, // eslint-disable-line react/no-unused-prop-types
     targetId: PropTypes.string,
     theme: PropTypes.instanceOf(Theme),
     toolboxXML: PropTypes.string,

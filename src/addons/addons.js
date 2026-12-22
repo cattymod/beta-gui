@@ -88,6 +88,7 @@ const newAddons = [
     'debugger'
 ];
 
+// eslint-disable-next-line import/no-commonjs
 module.exports = {
     addons,
     newAddons

@@ -20,24 +20,34 @@ class FeaturedProjects extends React.Component {
             transition: true
         };
     }
+
     componentDidUpdate (prevProps) {
         if (this.props.projectId === '0' && prevProps.projectId === null) {
+            // eslint-disable-next-line react/no-did-update-set-state
             this.setState({
                 opened: true,
                 transition: false
             });
         }
     }
+
     handleSelect (id) {
         this.props.setProjectId(id);
     }
+
     handleOpenProjects () {
         this.setState({
             opened: true
         });
     }
+
     render () {
         const opened = this.state.opened;
+        const communityEnabled = (
+            typeof localStorage !== 'undefined' &&
+            localStorage.getItem('cattymod:communityEnabled') !== 'false'
+        );
+
         return (
             <div className={styles.container}>
                 <div
@@ -61,7 +71,7 @@ class FeaturedProjects extends React.Component {
                         >
                             <div className={styles.openerContent}>
                                 <FormattedMessage
-                                    defaultMessage="Click to view featured projects."
+                                    defaultMessage="Click to Explore Projects!"
                                     description="Text to view featured projects"
                                     id="tw.viewFeaturedProjects"
                                 />
@@ -69,18 +79,35 @@ class FeaturedProjects extends React.Component {
                         </div>
                     )}
                 </div>
-                <div className={styles.footer}>
+                <div
+                    className={styles.footer}
+                    style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        width: '100%'
+                    }}
+                >
                     <a
                         target="_blank"
                         rel="noopener noreferrer"
                         href={`https://scratch.mit.edu/studios/${this.props.studio}/`}
                     >
                         <FormattedMessage
-                            defaultMessage="View studio on Scratch."
-                            description="Link to turbowarp featured projects studio"
+                            defaultMessage="View studio on Scratch"
+                            description="Link to CattyMod Selects studio"
                             id="tw.featuredProjectsStudio"
                         />
                     </a>
+                    {communityEnabled && (
+                        <a
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="https://cattymod.app/explore"
+                        >
+                            Open CattyMod Community
+                        </a>
+                    )}
                 </div>
             </div>
         );

@@ -8,9 +8,24 @@ const shuffle = list => {
     return list;
 };
 
+const getServer = () => {
+    const server = localStorage.getItem('cattymod:server');
+
+    if (server) {
+        return server.replace(/\/+$/, '');
+    }
+
+    return window.location.hostname === 'turbowarp.org' ||
+        window.location.hostname.endsWith('.turbowarp.org') ||
+        window.location.hostname === 'turbowarp.xyz' ||
+        window.location.hostname.endsWith('.turbowarp.xyz')
+        ? `https://${window.location.hostname}`
+        : 'https://reflect.cattymod.app';
+};
+
 const fromHardcoded = ({userID = '0', username}) => {
     const result = {
-        image: `https://trampoline.turbowarp.org/avatars/${userID}`,
+        image: `${getServer()}/avatars/${userID}`,
         text: username
     };
     if (username && userID !== '0') {
@@ -20,6 +35,13 @@ const fromHardcoded = ({userID = '0', username}) => {
 };
 
 // The lists below are in no particular order.
+
+const developers = [
+    {
+        userID: '111812798',
+        username: 'Noahscratch493'
+    }
+].map(fromHardcoded);
 
 const contributors = [
     {
@@ -381,9 +403,22 @@ const docs = [
     }
 ].map(fromHardcoded);
 
+const testers = [
+    {
+        userID: '111812798',
+        username: 'Noahscratch493'
+    },
+    {
+        userID: '139374454',
+        username: 'EzzyPlanet493'
+    }
+].map(fromHardcoded);
+
 export default {
+    developers: shuffle(developers),
     contributors: shuffle(contributors),
     addonDevelopers: shuffle(addonDevelopers),
     extensionDevelopers: shuffle(extensionDevelopers),
-    docs: shuffle(docs)
+    docs: shuffle(docs),
+    testers: shuffle(testers)
 };

@@ -156,6 +156,7 @@ const ProjectFetcherHOC = function (WrappedComponent) {
         }
         render () {
             const {
+                /* eslint-disable no-unused-vars */
                 assetHost,
                 intl,
                 isLoadingProject: isLoadingProjectProp,
@@ -168,6 +169,7 @@ const ProjectFetcherHOC = function (WrappedComponent) {
                 projectId,
                 reduxProjectId,
                 setProjectId: setProjectIdProp,
+                /* eslint-enable no-unused-vars */
                 isFetchingWithId: isFetchingWithIdProp,
                 ...componentProps
             } = this.props;

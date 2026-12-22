@@ -2,8 +2,8 @@
 
 .wrapper {
     background-color: $menu-bar-background;
-    width: 100%;
-    height: 100%;
+    width: 482px;
+    height: 405.5px;
     display: flex;
     overflow: auto;
 }

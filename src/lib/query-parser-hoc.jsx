@@ -34,8 +34,8 @@ const QueryParserHOC = function (WrappedComponent) {
         }
         render () {
             const {
-                onOpenTipsLibrary,
-                onUpdateReduxDeck,
+                onOpenTipsLibrary, // eslint-disable-line no-unused-vars
+                onUpdateReduxDeck, // eslint-disable-line no-unused-vars
                 ...componentProps
             } = this.props;
             return (

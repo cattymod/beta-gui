@@ -7,6 +7,7 @@ import SecurityManagerModal from '../components/tw-security-manager-modal/securi
 import SecurityModals from '../lib/tw-security-manager-constants';
 import {getPersistedUnsandboxed, setPersistedUnsandboxed} from '../lib/tw-persisted-unsandboxed.js';
 
+/* eslint-disable require-atomic-updates */
 
 /**
  * Set of extension URLs that the user has manually trusted to load unsandboxed.
@@ -28,6 +29,9 @@ const isTrustedExtension = url => (
 
     // For development.
     url.startsWith('http://localhost:8000/') ||
+
+    // CattyMod's extension gallery
+    url.startsWith('https://cattymod.app/') ||
 
     extensionsTrustedByUser.has(url)
 );
@@ -193,6 +197,7 @@ class TWSecurityManagerComponent extends React.Component {
         }
     }
 
+    // eslint-disable-next-line valid-jsdoc
     /**
      * @returns {Promise<() => Promise<boolean>>} Resolves with a function that you can call to show the modal.
      * The resolved function returns a promise that resolves with true if the request was approved.
@@ -304,10 +309,21 @@ class TWSecurityManagerComponent extends React.Component {
             }
             return allowed;
         }
-        return showModal(SecurityModals.LoadExtension, {
-            url,
-            unsandboxed: false
-        });
+        const allowed = await showModal(SecurityModals.LoadExtension, {
+    url,
+    unsandboxed: getPersistedUnsandboxed(),
+    onChangeUnsandboxed: this.handleChangeUnsandboxed.bind(this)
+});
+
+if (allowed) {
+    setPersistedUnsandboxed(this.state.data.unsandboxed);
+}
+
+if (allowed && this.state.data.unsandboxed) {
+    manuallyTrustExtension(url);
+}
+
+return allowed;
     }
 
     /**

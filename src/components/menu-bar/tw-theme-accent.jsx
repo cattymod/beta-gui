@@ -1,131 +1,246 @@
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
-import {FormattedMessage, defineMessages} from 'react-intl';
+import {FormattedMessage} from 'react-intl';
 import {connect} from 'react-redux';
 
-import check from './check.svg';
+import check from './check-black.svg';
 import dropdownCaret from './dropdown-caret.svg';
+import rainbowIcon from './tw-accent-rainbow.svg';
+
 import {MenuItem, Submenu} from '../menu/menu.jsx';
-import {ACCENT_BLUE, ACCENT_MAP, ACCENT_PURPLE, ACCENT_RED, ACCENT_RAINBOW, Theme} from '../../lib/themes/index.js';
-import {openAccentMenu, accentMenuOpen, closeSettingsMenu} from '../../reducers/menus.js';
+
+import {
+    ACCENT_MAP,
+    Theme
+} from '../../lib/themes/index.js';
+
+import {
+    openAccentMenu,
+    accentMenuOpen,
+    closeSettingsMenu
+} from '../../reducers/menus.js';
+
 import {setTheme} from '../../reducers/theme.js';
 import {persistTheme} from '../../lib/themes/themePersistance.js';
-import rainbowIcon from './tw-accent-rainbow.svg';
+
 import styles from './settings-menu.css';
 
-const options = defineMessages({
-    [ACCENT_RED]: {
-        defaultMessage: 'Red',
-        description: 'Name of the red color scheme, used by TurboWarp by default.',
-        id: 'tw.accent.red'
-    },
-    [ACCENT_PURPLE]: {
-        defaultMessage: 'Purple',
-        description: 'Name of the purple color scheme. Matches modern Scratch.',
-        id: 'tw.accent.purple'
-    },
-    [ACCENT_BLUE]: {
-        defaultMessage: 'Blue',
-        description: 'Name of the blue color scheme. Matches Scratch before the high contrast update.',
-        id: 'tw.accent.blue'
-    },
-    [ACCENT_RAINBOW]: {
-        defaultMessage: 'Rainbow',
-        description: 'Name of color scheme that uses a rainbow.',
-        id: 'tw.accent.rainbow'
-    }
-});
+// Accent order
+const ACCENT_ORDER = [
+    'red',
+    'orange',
+    'yellow',
+    'green',
+    'blue',
+    'indigo',
+    'violet',
+    'purple',
+    'pink',
+    'rainbow',
 
-const icons = {
-    [ACCENT_RAINBOW]: rainbowIcon
+    'ace',
+    'aurora',
+    'bi',
+    'cherry',
+    'coral',
+    'cosmic',
+    'fire',
+    'forest',
+    'gay',
+    'honey',
+    'lavender',
+    'lesbian',
+    'matrix',
+    'mint',
+    'nebula',
+    'nonbinary',
+    'ocean',
+    'pan',
+    'sky',
+    'sunset',
+    'trans',
+    'vaporwave',
+    'metal'
+];
+
+// Accent names
+const ACCENT_NAMES = {
+    red: 'Red',
+    orange: 'Orange',
+    yellow: 'Yellow',
+    green: 'Green',
+    blue: 'Blue',
+    indigo: 'Indigo',
+    violet: 'Violet',
+    purple: 'Purple',
+    mist: 'Pink',
+    rainbow: 'Rainbow',
+
+    ace: 'Ace',
+    aurora: 'Aurora',
+    bi: 'Bi',
+    cherry: 'Cherry',
+    coral: 'Coral',
+    cosmic: 'Cosmic',
+    fire: 'Fire',
+    forest: 'Forest',
+    gay: 'Gay',
+    honey: 'Honey',
+    lavender: 'Lavender',
+    lesbian: 'Lesbian',
+    matrix: 'Matrix',
+    mint: 'Mint',
+    nebula: 'Nebula',
+    nonbinary: 'Nonbinary',
+    ocean: 'Ocean',
+    pan: 'Pan',
+    pink: 'Pink',
+    sky: 'Sky',
+    sunset: 'Sunset',
+    trans: 'Trans',
+    vaporwave: 'Vaporwave',
+    metal: 'Metal'
 };
 
-const ColorIcon = props => (
-    icons[props.id] ? (
-        <img
-            className={styles.accentIconOuter}
-            src={icons[props.id]}
-            draggable={false}
-            // Image is decorative
-            alt=""
-        />
-    ) : (
+// Rainbow icon
+const icons = {
+    rainbow: rainbowIcon
+};
+
+// Color preview
+const ColorIcon = ({id}) => {
+    const accent = ACCENT_MAP[id];
+
+    if (!accent) {
+        return (
+            <div
+                className={styles.accentIconOuter}
+                style={{backgroundColor: '#999'}}
+            />
+        );
+    }
+
+    if (icons[id]) {
+        return (
+            <img
+                className={styles.accentIconOuter}
+                src={icons[id]}
+                draggable={false}
+                alt=""
+            />
+        );
+    }
+
+    return (
         <div
             className={styles.accentIconOuter}
             style={{
-                // menu-bar-background is var(...), don't want to evaluate with the current values
-                backgroundColor: ACCENT_MAP[props.id].guiColors['looks-secondary'],
-                backgroundImage: ACCENT_MAP[props.id].guiColors['menu-bar-background-image']
+                backgroundColor:
+                    accent.guiColors['looks-secondary'] || '#999',
+                backgroundImage:
+                    accent.guiColors['menu-bar-background-image'] || 'none'
             }}
         />
-    )
-);
-
-ColorIcon.propTypes = {
-    id: PropTypes.string
+    );
 };
 
-const AccentMenuItem = props => (
-    <MenuItem onClick={props.onClick}>
-        <div className={styles.option}>
+ColorIcon.propTypes = {
+    id: PropTypes.string.isRequired
+};
+
+// Individual accent item
+const AccentMenuItem = ({
+    id,
+    isSelected,
+    onClick
+}) => (
+    <MenuItem onClick={onClick}>
+    <div className={styles.option}>
+        <div
+            className={classNames(styles.checkCircle, {
+                [styles.selected]: isSelected
+            })}
+        >
             <img
-                className={classNames(styles.check, {[styles.selected]: props.isSelected})}
-                width={15}
-                height={12}
-                src={check}
-                draggable={false}
-            />
-            <ColorIcon id={props.id} />
-            <FormattedMessage {...options[props.id]} />
+    className={styles.check}
+    src={check}
+    draggable={false}
+    alt=""
+    style={{filter: 'brightness(0)'}}
+/>
+        </div>
+
+            <ColorIcon id={id} />
+
+            <span
+    className={styles.accentLabel}
+    style={{color: '#fff'}}
+>
+    {ACCENT_NAMES[id] || id}
+</span>
         </div>
     </MenuItem>
 );
 
 AccentMenuItem.propTypes = {
-    id: PropTypes.string,
+    id: PropTypes.string.isRequired,
     isSelected: PropTypes.bool,
-    onClick: PropTypes.func
+    onClick: PropTypes.func.isRequired
 };
 
+// Main accent menu
 const AccentThemeMenu = ({
     isOpen,
     isRtl,
     onChangeTheme,
     onOpen,
     theme
-}) => (
-    <MenuItem expanded={isOpen}>
-        <div
-            className={styles.option}
-            onClick={onOpen}
-        >
-            <ColorIcon id={theme.accent} />
-            <span className={styles.submenuLabel}>
-                <FormattedMessage
-                    defaultMessage="Accent"
-                    description="Label for menu to choose accent color (eg. TurboWarp's red, Scratch's purple)"
-                    id="tw.menuBar.accent"
+}) => {
+    const availableAccents = ACCENT_ORDER.filter(
+        id => Object.prototype.hasOwnProperty.call(ACCENT_MAP, id)
+    );
+
+    return (
+        <MenuItem expanded={isOpen}>
+            <div
+                className={styles.option}
+                onClick={onOpen}
+            >
+                <ColorIcon id={theme.accent} />
+
+                <span className={styles.submenuLabel}>
+                    <FormattedMessage
+                        defaultMessage="Accent"
+                        description="Label for accent theme menu"
+                        id="tw.menuBar.accent"
+                    />
+                </span>
+
+                <img
+                    className={styles.expandCaret}
+                    src={dropdownCaret}
+                    draggable={false}
+                    alt=""
                 />
-            </span>
-            <img
-                className={styles.expandCaret}
-                src={dropdownCaret}
-                draggable={false}
-            />
-        </div>
-        <Submenu place={isRtl ? 'left' : 'right'}>
-            {Object.keys(options).map(item => (
-                <AccentMenuItem
-                    key={item}
-                    id={item}
-                    isSelected={theme.accent === item}
-                    onClick={() => onChangeTheme(theme.set('accent', item))}
-                />
-            ))}
-        </Submenu>
-    </MenuItem>
-);
+            </div>
+
+            <Submenu
+                place={isRtl ? 'left' : 'right'}
+                className={styles.accentSubmenu}
+            >
+                {availableAccents.map(id => (
+                    <AccentMenuItem
+                        key={id}
+                        id={id}
+                        isSelected={theme.accent === id}
+                        onClick={() => onChangeTheme(theme.set('accent', id))}
+                    />
+                ))}
+            </Submenu>
+        </MenuItem>
+    );
+};
 
 AccentThemeMenu.propTypes = {
     isOpen: PropTypes.bool,
@@ -135,6 +250,7 @@ AccentThemeMenu.propTypes = {
     theme: PropTypes.instanceOf(Theme)
 };
 
+// Redux
 const mapStateToProps = state => ({
     isOpen: accentMenuOpen(state),
     isRtl: state.locales.isRtl,
@@ -147,6 +263,7 @@ const mapDispatchToProps = dispatch => ({
         dispatch(closeSettingsMenu());
         persistTheme(theme);
     },
+
     onOpen: () => dispatch(openAccentMenu())
 });
 

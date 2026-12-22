@@ -3110,7 +3110,7 @@
         "blocks": {}
     },
     {
-        "name": "Dango",
+        "name": "Dango Emoji",
         "tags": [
             "food"
         ],
@@ -3130,28 +3130,54 @@
         "sounds": [],
         "blocks": {}
     },
+{
+  "name": "Dango",
+  "tags": [
+    "animals"
+  ],
+  "isStage": false,
+  "variables": {},
+  "costumes": [
     {
-        "name": "Dango Cat",
-        "tags": [
-            "food",
-            "animals"
-        ],
-        "isStage": false,
-        "variables": {},
-        "costumes": [
-            {
-                "assetId": "927d672925e7b99f7813735c484c6922",
-                "name": "dango cat",
-                "bitmapResolution": 1,
-                "md5ext": "927d672925e7b99f7813735c484c6922.svg",
-                "dataFormat": "svg",
-                "rotationCenterX": 44,
-                "rotationCenterY": 44
-            }
-        ],
-        "sounds": [],
-        "blocks": {}
+      "assetId": "54340d031038257da843a92a9709edea",
+      "name": "Dango-a",
+      "bitmapResolution": 1,
+      "md5ext": "54340d031038257da843a92a9709edea.svg",
+      "dataFormat": "svg",
+      "rotationCenterX": 30.74937811242981,
+      "rotationCenterY": 44.1730748476198
     },
+    {
+      "assetId": "aaeabac240d068893ffc007b1a3e29c4",
+      "name": "Dango-b",
+      "bitmapResolution": 1,
+      "md5ext": "aaeabac240d068893ffc007b1a3e29c4.svg",
+      "dataFormat": "svg",
+      "rotationCenterX": 32.081095272904946,
+      "rotationCenterY": 52.73103417165271
+    },
+    {
+      "assetId": "6762e34d001304dd6e6a24dee91b86bd",
+      "name": "Dango-c",
+      "bitmapResolution": 1,
+      "md5ext": "6762e34d001304dd6e6a24dee91b86bd.svg",
+      "dataFormat": "svg",
+      "rotationCenterX": 30.720929056214914,
+      "rotationCenterY": 44.17307742380987
+    },
+    {
+      "assetId": "9dd36d03acb6f3842d0e82fb03ad7d1a",
+      "name": "Dango-d",
+      "bitmapResolution": 1,
+      "md5ext": "9dd36d03acb6f3842d0e82fb03ad7d1a.svg",
+      "dataFormat": "svg",
+      "rotationCenterX": 62.30316965465545,
+      "rotationCenterY": 60.53499922681809
+    }
+  ],
+  "sounds": [],
+  "blocks": {}
+},
     {
         "name": "Dani",
         "tags": [
@@ -11579,6 +11605,46 @@
                 "md5ext": "74f1c07e0bcd7811fd9d456a5f8667f8.wav"
             }
         ],
+        "blocks": {}
+    },
+    {
+        "name": "SM404",
+        "tags": [
+            "people",
+            "fantasy",
+            "mario",
+            "luigi",
+            "peach",
+            "yoshi",
+            "bowser",
+            "toad",
+            "wario",
+            "waluigi",
+            "daisy"
+        ],
+        "isStage": false,
+        "variables": {},
+        "costumes": [
+            {
+                "assetId": "83911b6d6d6b83337c12cf3afcacc22e",
+                "name": "SM404-a",
+                "bitmapResolution": 1,
+                "md5ext": "83911b6d6d6b83337c12cf3afcacc22e.svg",
+                "dataFormat": "png",
+                "rotationCenterX": 65.25,
+                "rotationCenterY": 88.75
+            },
+            {
+                "assetId": "eff8117093ce0651395fe06ffeb0ea19",
+                "name": "SM404-b",
+                "bitmapResolution": 1,
+                "md5ext": "eff8117093ce0651395fe06ffeb0ea19.svg",
+                "dataFormat": "png",
+                "rotationCenterX": 43.25,
+                "rotationCenterY": 81.5
+            }
+        ],
+        "sounds": [],
         "blocks": {}
     },
     {

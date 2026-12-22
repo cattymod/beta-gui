@@ -4,8 +4,8 @@ import PropTypes from 'prop-types';
 import log from './log';
 import {getIsShowingProject} from '../reducers/project-state';
 
-const PACKAGER_URL = 'https://packager.turbowarp.org';
-const PACKAGER_ORIGIN = PACKAGER_URL;
+const PACKAGER_URL = 'https://packager.cattymod.app';
+const PACKAGER_ORIGIN = 'https://packager.cattymod.app';
 
 const PackagerIntegrationHOC = function (WrappedComponent) {
     class PackagerIntegrationComponent extends React.Component {
@@ -68,7 +68,9 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
         }
         render () {
             const {
+                /* eslint-disable no-unused-vars */
                 canOpenPackager,
+                /* eslint-enable no-unused-vars */
                 ...props
             } = this.props;
             return (
