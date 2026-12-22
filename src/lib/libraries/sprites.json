@@ -11627,7 +11627,7 @@
         "costumes": [
             {
                 "assetId": "83911b6d6d6b83337c12cf3afcacc22e",
-                "name": "costume1",
+                "name": "SM404-a",
                 "bitmapResolution": 1,
                 "md5ext": "83911b6d6d6b83337c12cf3afcacc22e.svg",
                 "dataFormat": "png",
@@ -11636,7 +11636,7 @@
             },
             {
                 "assetId": "eff8117093ce0651395fe06ffeb0ea19",
-                "name": "costume2",
+                "name": "SM404-b",
                 "bitmapResolution": 1,
                 "md5ext": "eff8117093ce0651395fe06ffeb0ea19.svg",
                 "dataFormat": "png",
