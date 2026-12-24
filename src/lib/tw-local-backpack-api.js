@@ -8,10 +8,6 @@ const DATABASE_NAME = 'TW_Backpack';
 const DATABASE_VERSION = 1;
 const STORE_NAME = 'backpack';
 
-// Generally, if people are storing something this big, that's a mistake.
-// Chrome also has a hard limit around 127MB.
-const MAX_SIZE_MB = 100;
-
 const idbItemToBackpackItem = item => {
     // convert id to string
     item.id = `${item.id}`;
@@ -81,9 +77,6 @@ const openDB = () => new Promise((resolve, reject) => {
 
     request.onsuccess = event => {
         _db = event.target.result;
-        _db.onclose = () => {
-            _db = null;
-        };
         resolve(_db);
     };
 
@@ -167,12 +160,6 @@ const saveBackpackObject = async ({
     requestPersistentStorage();
 
     const bodyData = base64ToArrayBuffer(body);
-
-    const sizeMB = bodyData.byteLength / 1024 / 1024;
-    if (sizeMB > MAX_SIZE_MB) {
-        throw new Error(`Too big for the backpack (it is ${Math.ceil(sizeMB)}MB, maximum is ${MAX_SIZE_MB}MB)`);
-    }
-
     const idbItem = {
         type,
         mime,
@@ -211,9 +198,6 @@ const updateBackpackObject = async ({
     await runTransaction('readwrite', 'Updating object', (store, withErrorHandling) => {
         const getRequest = store.get(id);
         getRequest.onsuccess = withErrorHandling(() => {
-            if (!getRequest.result) {
-                throw new Error('Item no longer exists');
-            }
             const newItem = {
                 ...getRequest.result,
                 name: name
