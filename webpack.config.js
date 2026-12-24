@@ -69,6 +69,11 @@ const base = {
             'scratch-render-fonts$': path.resolve(__dirname, 'src/lib/tw-scratch-render-fonts')
         }
     },
+    snapshot: {
+        unmanagedPaths: [
+            /[\\/]node_modules[\\/](@turbowarp[\\/])?scratch-/
+        ]
+    },
     module: {
         rules: [{
             test: /\.jsx?$/,
@@ -170,6 +175,12 @@ module.exports = [
             ])
         },
         optimization: {
+            minimizeOptions: {
+                javascript: {
+                    ecma: 2017,
+                    compress: {passes: 2}
+                }
+            },
             splitChunks: {
                 chunks: 'all',
                 minChunks: 2,
