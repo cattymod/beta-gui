@@ -34,7 +34,7 @@ jobs:
             --no-ff \
             -X ours || true
 
-          # Resolve ALL remaining conflicts using our version
+          # Resolve all remaining conflicts using our version
           conflicts=$(git diff --name-only --diff-filter=U)
 
           if [ -n "$conflicts" ]; then
@@ -48,23 +48,30 @@ jobs:
             done <<< "$conflicts"
           fi
 
-          # Commit only if there are changes
-          git commit -m "Merge TurboWarp scratch-gui upstream" || true
+          # Check whether a merge is still in progress
+          if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+            echo "No merge was created. Nothing to revert."
+            exit 0
+          fi
+
+          # Commit the merge
+          if git diff --cached --quiet; then
+            echo "No changes to merge."
+            git merge --abort
+            exit 0
+          fi
+
+          git commit -m "Merge TurboWarp scratch-gui upstream"
 
       - name: Revert merge
         run: |
-          git revert -m 1 HEAD --no-edit -X ours || {
-            conflicts=$(git diff --name-only --diff-filter=U)
+          # Only revert an actual merge commit
+          if ! git rev-parse -q --verify HEAD^2 >/dev/null; then
+            echo "HEAD is not a merge commit. Skipping revert."
+            exit 0
+          fi
 
-            if [ -n "$conflicts" ]; then
-              while IFS= read -r file; do
-                git checkout --ours -- "$file" 2>/dev/null || true
-                git add -- "$file" 2>/dev/null || git rm -f --ignore-unmatch -- "$file"
-              done <<< "$conflicts"
-            fi
-
-            git revert --continue || git revert --skip
-          }
+          git revert -m 1 HEAD --no-edit -X ours
 
       - name: Push changes
         run: |
