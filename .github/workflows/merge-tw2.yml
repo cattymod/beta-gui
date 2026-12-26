@@ -1,4 +1,4 @@
-name: Merge and Revert TurboWarp
+name: Merge and Restore TurboWarp
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 jobs:
-  merge-and-revert:
+  merge-and-restore:
     runs-on: ubuntu-latest
 
     steps:
@@ -22,12 +22,17 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+      - name: Save original commit
+        id: original
+        run: |
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Fetch TurboWarp
         run: |
           git remote add upstream https://github.com/TurboWarp/scratch-gui.git
           git fetch upstream develop
 
-      - name: Merge TurboWarp (skip all conflicts)
+      - name: Merge TurboWarp
         run: |
           git merge upstream/develop \
             --no-commit \
@@ -48,30 +53,31 @@ jobs:
             done <<< "$conflicts"
           fi
 
-          # Check whether a merge is still in progress
+          # Ensure a merge is in progress
           if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
-            echo "No merge was created. Nothing to revert."
+            echo "No merge was created."
             exit 0
           fi
 
-          # Commit the merge
-          if git diff --cached --quiet; then
-            echo "No changes to merge."
-            git merge --abort
-            exit 0
-          fi
-
+          # Create merge commit
           git commit -m "Merge TurboWarp scratch-gui upstream"
 
-      - name: Revert merge
+      - name: Restore original files
         run: |
-          # Only revert an actual merge commit
-          if ! git rev-parse -q --verify HEAD^2 >/dev/null; then
-            echo "HEAD is not a merge commit. Skipping revert."
-            exit 0
-          fi
+          ORIGINAL="${{ steps.original.outputs.sha }}"
 
-          git revert -m 1 HEAD --no-edit -X ours
+          # Restore the original repository contents
+          git restore --source="$ORIGINAL" --staged --worktree .
+
+          # Restore deleted and modified tracked files
+          git add -A
+
+          # Commit the restoration
+          if ! git diff --cached --quiet; then
+            git commit -m "Restore repository files after TurboWarp merge"
+          else
+            echo "Repository files are already restored."
+          fi
 
       - name: Push changes
         run: |
