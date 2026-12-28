@@ -2090,6 +2090,21 @@
               </div>
             </div>
             <div class="section">
+              <div class="section-title">Ads</div>
+              <div class="card">
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-title">Ads</div>
+                    <div class="setting-description"> Removes ads from the CattyMod Ads extension only. CattyMod itself has no ads. </div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="ads-enabled-toggle" aria-label="Enable ads in the CattyMod Ads extension">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="section">
               <div class="section-title">Scratch</div>
               <div class="card">
                 <div class="setting-row">
@@ -2768,6 +2783,30 @@
       if (communityEnabledToggle) {
         communityEnabledToggle.addEventListener("change", () => {
           setCommunityEnabled(communityEnabledToggle.checked);
+        });
+      }
+      /* ------------------------- Ads ------------------------- */
+      const adsEnabledToggle = document.getElementById("ads-enabled-toggle");
+      const NO_ADS_KEY = "cattymod:noAds";
+
+      function getAdsEnabled() {
+        return localStorage.getItem(NO_ADS_KEY) !== "true";
+      }
+
+      function loadAdsEnabled() {
+        if (!adsEnabledToggle) return;
+        adsEnabledToggle.checked = getAdsEnabled();
+      }
+
+      function setAdsEnabled(enabled) {
+        // The Ads toggle is the inverse of cattymod:noAds.
+        localStorage.setItem(NO_ADS_KEY, enabled ? "false" : "true");
+        loadAdsEnabled();
+      }
+
+      if (adsEnabledToggle) {
+        adsEnabledToggle.addEventListener("change", () => {
+          setAdsEnabled(adsEnabledToggle.checked);
         });
       }
       /* ------------------------- Scratch Elements ------------------------- */
@@ -3553,6 +3592,7 @@ const presets = [
         loadVerticalTabs();
         loadGptEnabled();
         loadCommunityEnabled();
+        loadAdsEnabled();
         loadLogoVisible();
         loadPipEnabled();
         loadPreferredProjectFileType();
@@ -3778,6 +3818,9 @@ const presets = [
         if (event.key === COMMUNITY_ENABLED_KEY || event.key === null) {
           loadCommunityEnabled();
         }
+        if (event.key === NO_ADS_KEY || event.key === null) {
+          loadAdsEnabled();
+        }
         if (event.key === MODS_SHOW_KEY || event.key === ADVANCED_SHOW_KEY || event.key === null) {
           loadMenuOptionVisibility();
         }
@@ -3942,6 +3985,7 @@ const presets = [
       loadVerticalTabs();
       loadGptEnabled();
       loadCommunityEnabled();
+      loadAdsEnabled();
       loadLogoVisible();
       loadPipEnabled();
       loadPreferredProjectFileType();
