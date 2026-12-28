@@ -542,7 +542,7 @@ export default [
 },
 {
     name: 'CattyMod Ads',
-    extensionId: 'cm-ads',
+    extensionId: 'cattymodads',
     extensionURL: 'https://cattymod.app/extensions/ads.js',
     iconURL: 'https://cattymod.app/extensions/ads.svg',
     
