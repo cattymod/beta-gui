@@ -540,6 +540,21 @@ export default [
     incompatibleWithScratch: true,
     featured: true
 },
+{
+    name: 'CattyMod Ads',
+    extensionId: 'cm-ads',
+    extensionURL: 'https://cattymod.app/extensions/ads.js',
+    iconURL: 'https://cattymod.app/extensions/ads.svg',
+    
+    credits: [
+        'Noahscratch493'
+    ],
+    
+    description: 'Add Mobile Game ads to your Projects!',
+    tags: ['cattymod'],        
+    incompatibleWithScratch: true,
+    featured: true
+},
 
 ];
 
