@@ -97,7 +97,7 @@ class TargetPane extends React.Component {
         document.body.appendChild(saveLink);
 
         this.props.vm.exportSprite(id).then(content => {
-            downloadBlob(`${spriteName}.sprite3`, content);
+            downloadBlob(`${spriteName}.cmsprite`, content);
         });
     }
     handleSelectSprite (id) {
