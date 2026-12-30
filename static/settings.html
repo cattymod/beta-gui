@@ -2264,11 +2264,12 @@
                 <div class="setting-row">
                   <div class="setting-info">
                     <div class="setting-title">Cloud Variables</div>
-                    <div class="setting-description">Choose the WebSocket server used for Scratch cloud variables. The default is CattyMod Cloud.</div>
+                    <div class="setting-description">Choose the WebSocket server used for Scratch cloud variables. The default is CattyMod Stream.</div>
                   </div>
                   <select id="cloud-server-select" class="setting-select" aria-label="Cloud Variables Server">
-                    <option value="wss://cloud.cattymod.app">CattyMod Cloud</option>
+                    <option value="wss://cloud.cattymod.app">CattyMod Stream</option>
                     <option value="wss://clouddata.turbowarp.org">TurboWarp</option>
+                    <option value="wss://clouddata.turbowarp.xyz">TurboWarp Mirror</option>
                     <option value="custom">Custom</option>
                   </select>
                 </div>
@@ -3374,7 +3375,9 @@ const presets = [
       const cloudCustomUrl = document.getElementById("cloud-custom-url");
       const CLOUD_SERVER_PRESETS = [
         "wss://cloud.cattymod.app",
-        "wss://clouddata.turbowarp.org"
+        "wss://clouddata.turbowarp.org",
+        "wss://clouddata.turbowarp.xyz"
+        
       ];
 
       function normalizeCloudServerUrl(url) {
