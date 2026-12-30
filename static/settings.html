@@ -243,6 +243,14 @@
         max-height: 0;
       }
 
+      #cloud-custom-options {
+        max-height: 240px;
+      }
+
+      #cloud-custom-options.collapsed {
+        max-height: 0;
+      }
+
       .setting-info {
         min-width: 0;
         flex: 1 1 180px;
@@ -2253,6 +2261,22 @@
                   <input id="trampoline-custom-url" class="text-input" type="url" placeholder="https://reflect.example.com" autocomplete="url" spellcheck="false">
                   <div class="setting-description"> Enter the base URL of your Reflect-compatible server. Do not include an API path. </div>
                 </div>
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-title">Cloud Variables</div>
+                    <div class="setting-description">Choose the WebSocket server used for Scratch cloud variables. The default is CattyMod Cloud.</div>
+                  </div>
+                  <select id="cloud-server-select" class="setting-select" aria-label="Cloud Variables Server">
+                    <option value="wss://cloud.cattymod.app">CattyMod Cloud</option>
+                    <option value="wss://clouddata.turbowarp.org">TurboWarp</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                </div>
+                <div id="cloud-custom-options" class="setting-options collapsed">
+                  <label class="input-label" for="cloud-custom-url">Custom WebSocket Server URL</label>
+                  <input id="cloud-custom-url" class="text-input" type="url" placeholder="wss://your-cloud-server.example" autocomplete="url" spellcheck="false">
+                  <div class="setting-description">This must be a WebSocket server using a ws:// or wss:// URL, such as <a href="https://github.com/cattymod/cloud-variables" target="_blank" rel="noopener noreferrer">one of the servers supported by CattyMod Cloud Variables</a>.</div>
+                </div>
               </div>
             </div>
           </section>
@@ -3343,6 +3367,81 @@ const presets = [
           }
         });
       }
+      /* ------------------------- Cloud Variables Server ------------------------- */
+      const CLOUD_SERVER_KEY = "cattymod:cloudServer";
+      const cloudServerSelect = document.getElementById("cloud-server-select");
+      const cloudCustomOptions = document.getElementById("cloud-custom-options");
+      const cloudCustomUrl = document.getElementById("cloud-custom-url");
+      const CLOUD_SERVER_PRESETS = [
+        "wss://cloud.cattymod.app",
+        "wss://clouddata.turbowarp.org"
+      ];
+
+      function normalizeCloudServerUrl(url) {
+        return url.trim().replace(/\/+$/, "");
+      }
+
+      function getCloudServer() {
+        return localStorage.getItem(CLOUD_SERVER_KEY) || CLOUD_SERVER_PRESETS[0];
+      }
+
+      function updateCloudCustomVisibility() {
+        if (!cloudCustomOptions || !cloudServerSelect) return;
+        cloudCustomOptions.classList.toggle("collapsed", cloudServerSelect.value !== "custom");
+      }
+
+      function loadCloudServer() {
+        if (!cloudServerSelect || !cloudCustomUrl) return;
+        const saved = getCloudServer();
+        if (CLOUD_SERVER_PRESETS.includes(saved)) {
+          cloudServerSelect.value = saved;
+          cloudCustomUrl.value = "";
+        } else {
+          cloudServerSelect.value = "custom";
+          cloudCustomUrl.value = saved;
+        }
+        updateCloudCustomVisibility();
+      }
+
+      function setCloudServer(url) {
+        try {
+          const parsed = new URL(url);
+          if (!["ws:", "wss:"].includes(parsed.protocol)) {
+            throw new Error("Cloud Variables servers must use a WebSocket URL beginning with ws:// or wss://.");
+          }
+          if (parsed.username || parsed.password) {
+            throw new Error("WebSocket URLs containing login credentials are not supported.");
+          }
+          const normalized = normalizeCloudServerUrl(parsed.href);
+          localStorage.setItem(CLOUD_SERVER_KEY, normalized);
+          loadCloudServer();
+        } catch (error) {
+          alert(error.message || "Please enter a valid WebSocket server URL.");
+        }
+      }
+
+      if (cloudServerSelect) {
+        cloudServerSelect.addEventListener("change", () => {
+          if (cloudServerSelect.value === "custom") {
+            updateCloudCustomVisibility();
+            cloudCustomUrl.focus();
+            return;
+          }
+          setCloudServer(cloudServerSelect.value);
+        });
+      }
+      if (cloudCustomUrl) {
+        cloudCustomUrl.addEventListener("change", () => {
+          const url = cloudCustomUrl.value.trim();
+          if (url) setCloudServer(url);
+        });
+        cloudCustomUrl.addEventListener("keydown", event => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            cloudCustomUrl.blur();
+          }
+        });
+      }
       /* ------------------------- Mods ------------------------- */
       const BOOKMARKLET_LIST_KEY = "cattymod:bookmarklet";
       let editingCustomMod = null;
@@ -3604,6 +3703,7 @@ const presets = [
         loadHtmlFilePicker();
         loadCodeModeSwitch();
         loadTrampolineServer();
+        loadCloudServer();
         updateLucideLogo();
       }
       // Set the branding for each preset.
@@ -3845,6 +3945,9 @@ const presets = [
         if (event.key === TRAMPOLINE_SERVER_KEY || event.key === null) {
           loadTrampolineServer();
         }
+        if (event.key === CLOUD_SERVER_KEY || event.key === null) {
+          loadCloudServer();
+        }
       });
       /* ------------------------- Danger Zone ------------------------- */
       const dangerZoneToggle = document.getElementById("danger-zone-toggle");
@@ -3999,6 +4102,7 @@ const presets = [
       loadCodeModeSwitch();
       renderCustomMods();
       loadTrampolineServer();
+      loadCloudServer();
       updateLucideLogo();
       /* ------------------------- Lucide Icons ------------------------- */
       lucide.createIcons();
