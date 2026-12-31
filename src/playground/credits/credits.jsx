@@ -115,6 +115,9 @@ const Credits = () => (
                 <p>
                     The CattyMod Code editor is based on <a href="https://katnip.org/">Katnip</a>.
                 </p>
+                <p>
+                    CattyMod Jr's editor is based on <a href="https://github.com/richiesamlie/ScratchJr-Desktop-Reborn">ScratchJr Desktop Reborn</a>.
+                </p>
             </section>
         )}
 
