@@ -58,7 +58,7 @@ jobs:
         run: npm run build
         env:
           NODE_ENV: production
-          ROUTING_STYLE: hash
+          ROUTING_STYLE: ${{ (github.repository == 'cattymod/beta-gui' || github.repository == 'cattymod/scratch-gui') && 'wildcard' || 'hash' }}
 
       - name: Replace green flag assets (post-build patch)
         run: |
@@ -153,16 +153,3 @@ jobs:
           git push --force \
             https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git \
             build
-
-  deploy:
-    runs-on: ubuntu-latest
-    needs: build
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
